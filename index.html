@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maksym — Landing pages & n8n automation</title>
+<meta name="description" content="Fast landing pages in clean HTML, CSS and JavaScript, plus the n8n automation behind them: forms to Google Sheets, CRM, email and Telegram, AI chatbots and ManyChat.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Maksym — Landing pages & n8n automation">
+<meta property="og:description" content="Landing pages that catch every lead, and automation that answers it. Two working demos inside.">
+<meta property="og:url" content="https://maksym2021.github.io/">
+<meta property="og:image" content="https://maksym2021.github.io/assets/covers/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23121614'/%3E%3Cpath d='M16 46V18h7l9 14 9-14h7v28h-7V30l-9 13-9-13v16z' fill='%23d4f75e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f6f5f0;
+    --paper-2: #ecebe3;
+    --card: #ffffff;
+    --ink: #121614;
+    --ink-2: #4b534f;
+    --ink-3: #7a827e;
+    --line: #dddcd3;
+    --accent: #d4f75e;
+    --accent-ink: #1c2a00;
+    --green: #12715b;
+    --green-soft: #e1f0ea;
+    --shadow: 0 1px 2px rgba(18, 22, 20, .06), 0 12px 32px -12px rgba(18, 22, 20, .18);
+    --radius: 18px;
+    --head: "Bricolage Grotesque", system-ui, sans-serif;
+    --body: "Figtree", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #0f1211;
+      --paper-2: #161a18;
+      --card: #1a1f1d;
+      --ink: #eef1ec;
+      --ink-2: #a9b1ac;
+      --ink-3: #7d8681;
+      --line: #2b312e;
+      --accent: #c9f052;
+      --accent-ink: #1c2a00;
+      --green: #4fd1a5;
+      --green-soft: #17322a;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 16px 40px -16px rgba(0, 0, 0, .7);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 17px/1.6 var(--body);
+    -webkit-font-smoothing: antialiased;
+  }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; border-radius: 6px; }
+  .wrap { width: min(1160px, 100% - 32px); margin-inline: auto; }
+  .eyebrow {
+    font: 500 12px/1.4 var(--mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  h1, h2, h3 { font-family: var(--head); line-height: 1.05; letter-spacing: -.02em; margin: 0; }
+  h2 { font-size: clamp(32px, 5vw, 52px); font-weight: 800; }
+  h3 { font-size: 24px; font-weight: 700; }
+  section { padding: 88px 0; scroll-margin-top: 64px; }
+  .section-head { display: grid; gap: 14px; max-width: 720px; margin-bottom: 44px; }
+  .section-head p { margin: 0; color: var(--ink-2); font-size: 18px; }
+
+  /* Header */
+  .top {
+    position: sticky; top: 0; z-index: 10;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .top .wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 700 19px/1 var(--head); }
+  .logo-mark {
+    width: 32px; height: 32px; border-radius: 9px;
+    display: grid; place-items: center;
+    background: var(--ink); color: var(--accent);
+    font: 800 17px/1 var(--head);
+  }
+  .nav { display: none; gap: 26px; margin-left: 12px; }
+  .nav a { text-decoration: none; color: var(--ink-2); font-weight: 500; font-size: 15px; }
+  .nav a:hover { color: var(--ink); }
+  .langs { margin-left: auto; display: flex; padding: 3px; gap: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+  .langs button {
+    border: 0; background: transparent; color: var(--ink-2);
+    font: 600 12px/1 var(--mono); letter-spacing: .06em;
+    padding: 8px 11px; border-radius: 999px; cursor: pointer;
+  }
+  .langs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+  /* Hero */
+  .hero { padding: 64px 0 72px; }
+  .hero .wrap { display: grid; gap: 48px; align-items: center; }
+  .hero h1 { font-size: clamp(40px, 7.2vw, 76px); font-weight: 800; margin: 18px 0 22px; }
+  :lang(pl) .hero h1, :lang(uk) .hero h1 { font-size: clamp(36px, 5.6vw, 60px); }
+  .hl { background: linear-gradient(transparent 58%, var(--accent) 58%, var(--accent) 92%, transparent 92%); padding: 0 .06em; }
+  @media (prefers-color-scheme: dark) { .hl { color: var(--accent); background: none; } }
+  .lead { font-size: 19px; color: var(--ink-2); max-width: 600px; margin: 0 0 30px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 15px 22px; border-radius: 999px;
+    font: 600 16px/1 var(--body); text-decoration: none;
+    border: 1px solid var(--ink); transition: transform .15s ease, background .15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-solid { background: var(--ink); color: var(--paper); }
+  .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn-ghost:hover { border-color: var(--ink); }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 30px; padding: 0; list-style: none; color: var(--ink-2); font-size: 15px; }
+  .facts li { display: flex; align-items: center; gap: 8px; }
+  .facts li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+
+  /* Flow card */
+  .flow {
+    background: var(--ink); color: #e9ede9;
+    border-radius: 24px; padding: 22px; box-shadow: var(--shadow);
+    font-family: var(--mono); font-size: 13px;
+  }
+  @media (prefers-color-scheme: dark) { .flow { background: #070908; border: 1px solid var(--line); } }
+  .flow-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; color: #9aa59f; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+  .flow-live { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); }
+  .flow-live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: blink 1.6s infinite; }
+  .node {
+    display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center;
+    padding: 12px 14px; border-radius: 14px;
+    background: #1d2320; border: 1px solid #2b332f;
+    opacity: .35; transform: translateY(4px);
+    animation: step 7s infinite;
+  }
+  .node + .node { margin-top: 8px; }
+  .node .ico { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: #2a322e; font-size: 18px; }
+  .node b { display: block; font: 600 14px/1.3 var(--body); color: #fff; }
+  .node span { color: #9aa59f; font-size: 12px; }
+  .node time { color: #6f7a74; font-size: 12px; }
+  .node.core { background: #26300f; border-color: #46581a; }
+  .node.core .ico { background: var(--accent); color: var(--accent-ink); }
+  .branch { margin-left: 26px; padding-left: 18px; border-left: 2px dashed #34403a; margin-top: 8px; }
+  .node:nth-of-type(1) { animation-delay: 0s; }
+  .n2 { animation-delay: .6s !important; }
+  .n3 { animation-delay: 1.2s !important; }
+  .n4 { animation-delay: 1.6s !important; }
+  .n5 { animation-delay: 2s !important; }
+  .flow-foot { margin-top: 16px; padding-top: 14px; border-top: 1px solid #2b332f; color: var(--accent); }
+  @keyframes step {
+    0% { opacity: .35; transform: translateY(4px); }
+    8%, 80% { opacity: 1; transform: none; }
+    92%, 100% { opacity: .35; transform: translateY(4px); }
+  }
+  @keyframes blink { 50% { opacity: .3; } }
+
+  /* Work */
+  .work { background: var(--paper-2); border-block: 1px solid var(--line); }
+  .project { display: grid; gap: 34px; align-items: center; }
+  .project + .project { margin-top: 84px; }
+  .shots { position: relative; padding: 0 28px 34px 0; }
+  .browser {
+    border-radius: 14px; overflow: hidden; background: var(--card);
+    border: 1px solid var(--line); box-shadow: var(--shadow);
+  }
+  .browser-bar { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--card); }
+  .browser-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  .phone {
+    position: absolute; right: 0; bottom: 0; width: 26%; min-width: 92px;
+    border-radius: 22px; overflow: hidden; border: 5px solid var(--ink);
+    box-shadow: var(--shadow); background: var(--ink);
+  }
+  .tag-demo {
+    display: inline-flex; align-items: center; gap: 8px;
+    font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+    color: var(--green); background: var(--green-soft);
+    padding: 7px 10px; border-radius: 999px;
+  }
+  .project h3 { font-size: clamp(28px, 3.6vw, 38px); margin: 16px 0 14px; }
+  .project p { color: var(--ink-2); margin: 0 0 18px; }
+  .checks { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 9px; }
+  .checks li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; }
+  .checks li::before { content: "✓"; color: var(--green); font-weight: 700; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 26px; padding: 0; list-style: none; }
+  .chips li { font: 500 13px/1 var(--mono); padding: 8px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); }
+  .thumbs { display: flex; gap: 10px; margin-top: 18px; }
+  .thumbs a { flex: 0 1 calc((100% - 20px) / 3); border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--card); text-decoration: none; }
+  .thumbs span { display: block; padding: 7px 9px; font: 500 11px/1.2 var(--mono); color: var(--ink-3); }
+
+  /* Services */
+  .grid { display: grid; gap: 14px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 26px; display: grid; gap: 10px; align-content: start;
+  }
+  .card .num { font: 500 12px/1 var(--mono); color: var(--ink-3); }
+  .card h3 { font-size: 22px; }
+  .card p { margin: 0; color: var(--ink-2); font-size: 16px; }
+
+  /* Process */
+  .steps { counter-reset: s; display: grid; gap: 14px; }
+  .step { border-top: 2px solid var(--ink); padding-top: 18px; }
+  .step::before { counter-increment: s; content: "0" counter(s); font: 500 13px/1 var(--mono); color: var(--green); }
+  .step h3 { font-size: 21px; margin: 12px 0 8px; }
+  .step p { margin: 0; color: var(--ink-2); font-size: 16px; }
+  .stack { margin-top: 56px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .stack .eyebrow { margin-right: 8px; }
+  .stack span:not(.eyebrow) { font: 500 14px/1 var(--body); padding: 9px 13px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+
+  /* About / hire */
+  .about { background: var(--ink); color: #eef1ec; }
+  @media (prefers-color-scheme: dark) { .about { background: #070908; border-top: 1px solid var(--line); } }
+  .about .wrap { display: grid; gap: 40px; }
+  .about p { color: #b9c2bd; font-size: 19px; margin: 18px 0 0; max-width: 620px; }
+  .about .eyebrow { color: #8b958f; }
+  .hire {
+    background: #1d2320; border: 1px solid #2b332f; border-radius: 22px; padding: 30px;
+    display: grid; gap: 14px; align-content: start;
+  }
+  .hire h3 { font-size: 28px; color: #fff; }
+  .hire p { margin: 0; font-size: 17px; }
+  .langs-spoken { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding: 0; list-style: none; }
+  .langs-spoken li { font: 500 13px/1 var(--mono); padding: 8px 11px; border-radius: 8px; background: #2a322e; color: #dfe5e1; }
+  footer { padding: 28px 0 40px; color: var(--ink-3); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+
+  @media (min-width: 720px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .steps { grid-template-columns: repeat(2, 1fr); gap: 34px 28px; }
+  }
+  @media (min-width: 960px) {
+    .nav { display: flex; }
+    .hero { padding: 88px 0 96px; }
+    .hero .wrap { grid-template-columns: 1.15fr .85fr; gap: 64px; }
+    .project { grid-template-columns: 1.1fr .9fr; gap: 64px; }
+    .project.flip .shots { order: 2; }
+    .grid { grid-template-columns: repeat(3, 1fr); }
+    .steps { grid-template-columns: repeat(4, 1fr); }
+    .about .wrap { grid-template-columns: 1.2fr .8fr; align-items: start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .node, .flow-live::before { animation: none; opacity: 1; transform: none; }
+    .btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Maksym, home"><span class="logo-mark" aria-hidden="true">M</span><span data-i18n="name">Maksym</span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#work" data-i18n="navWork">Work</a>
+      <a href="#services" data-i18n="navServices">Services</a>
+      <a href="#process" data-i18n="navProcess">Process</a>
+    </nav>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="pl" aria-pressed="false">PL</button>
+      <button type="button" data-lang="uk" aria-pressed="false">UA</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow" data-i18n="eyebrow">Freelance developer · Poland (CET)</div>
+        <h1 data-i18n-html="h1">Landing pages that catch <span class="hl">every lead</span>, and automation that answers it.</h1>
+        <p class="lead" data-i18n="lead">I build fast, mobile-first pages in clean HTML, CSS and JavaScript, then wire the form to Google Sheets, your CRM, email or Telegram with n8n. No copy-paste, no lost enquiries.</p>
+        <div class="cta">
+          <a class="btn btn-solid" href="#work" data-i18n="ctaWork">See the demos</a>
+          <a class="btn btn-ghost" href="#services" data-i18n="ctaServices">What I build</a>
+        </div>
+        <ul class="facts">
+          <li data-i18n="fact1">Landing pages</li>
+          <li data-i18n="fact2">n8n automation</li>
+          <li data-i18n="fact3">AI chatbots</li>
+          <li data-i18n="fact4">ManyChat</li>
+        </ul>
+      </div>
+
+      <div class="flow" aria-label="Example lead flow" data-i18n-aria="flowAria">
+        <div class="flow-head"><span data-i18n="flowTitle">When a lead comes in</span><span class="flow-live">live</span></div>
+        <div class="node"><span class="ico" aria-hidden="true">✉</span><div><b data-i18n="f1">Form submitted</b><span data-i18n="f1s">name, email, phone</span></div><time>12:04:01</time></div>
+        <div class="node core n2"><span class="ico" aria-hidden="true">⚙</span><div><b data-i18n="f2">n8n workflow</b><span data-i18n="f2s">validate · dedupe · score</span></div><time>12:04:01</time></div>
+        <div class="branch">
+          <div class="node n3"><span class="ico" aria-hidden="true">▦</span><div><b>Google Sheets</b><span data-i18n="f3s">new row added</span></div><time>12:04:02</time></div>
+          <div class="node n4"><span class="ico" aria-hidden="true">➤</span><div><b>Telegram</b><span data-i18n="f4s">you get an alert</span></div><time>12:04:02</time></div>
+          <div class="node n5"><span class="ico" aria-hidden="true">↩</span><div><b>Email</b><span data-i18n="f5s">reply sent to the lead</span></div><time>12:04:03</time></div>
+        </div>
+        <div class="flow-foot" data-i18n="flowFoot">≈ 2 seconds, no copy-paste</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="work" id="work">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow" data-i18n="workEyebrow">Work</div>
+        <h2 data-i18n="workTitle">Demo projects</h2>
+        <p data-i18n="workIntro">Two working demos that show the whole flow, not just the design. The brands and data are samples; everything you can click works.</p>
+      </div>
+
+      <article class="project">
+        <div class="shots">
+          <a class="browser" href="demos/stozek/" target="_blank" rel="noopener" aria-label="Open the Stożek demo">
+            <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+            <img src="assets/shots/stozek-desktop.png" width="1440" height="900" alt="Stożek product page: dripper illustration, price, glaze picker and Buy now button" loading="lazy">
+          </a>
+          <div class="phone"><img src="assets/shots/stozek-mobile.png" width="390" height="844" alt="Stożek product page on a phone" loading="lazy"></div>
+        </div>
+        <div>
+          <span class="tag-demo" data-i18n="demoTag">Demo · sample brand</span>
+          <h3 data-i18n="p1Title">Product page with one-step checkout</h3>
+          <p data-i18n="p1Text">A single-product shop page for a handmade coffee dripper. Buy goes straight to checkout (card, Apple Pay, Google Pay, BLIK), the buyer sees a confirmation email, and the owner sees every paid order in one table.</p>
+          <ul class="checks">
+            <li data-i18n="p1c1">One-step checkout, ready for Stripe</li>
+            <li data-i18n="p1c2">Confirmation email preview</li>
+            <li data-i18n="p1c3">Owner view: orders table and revenue</li>
+            <li data-i18n="p1c4">Interactive brew timer and glaze picker</li>
+          </ul>
+          <ul class="chips"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Stripe Checkout</li><li>n8n</li><li>Google Sheets</li></ul>
+          <a class="btn btn-solid" href="demos/stozek/" target="_blank" rel="noopener" data-i18n="openDemo">Open live demo ↗</a>
+          <div class="thumbs">
+            <a href="assets/shots/stozek-checkout.png" target="_blank" rel="noopener"><img src="assets/shots/stozek-checkout.png" width="1440" height="900" alt="Checkout dialog" loading="lazy"><span data-i18n="t1">Checkout</span></a>
+            <a href="assets/shots/stozek-paid.png" target="_blank" rel="noopener"><img src="assets/shots/stozek-paid.png" width="1440" height="900" alt="Paid order with confirmation email" loading="lazy"><span data-i18n="t2">Paid + email</span></a>
+            <a href="assets/shots/stozek-orders.png" target="_blank" rel="noopener"><img src="assets/shots/stozek-orders.png" width="1440" height="900" alt="Owner view with orders table" loading="lazy"><span data-i18n="t3">Owner view</span></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="project flip">
+        <div class="shots">
+          <a class="browser" href="demos/rowcount/" target="_blank" rel="noopener" aria-label="Open the Rowcount demo">
+            <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+            <img src="assets/shots/rowcount-desktop.png" width="1440" height="900" alt="Rowcount webinar landing page with headline and sign-up form" loading="lazy">
+          </a>
+          <div class="phone"><img src="assets/shots/rowcount-mobile.png" width="390" height="844" alt="Rowcount landing page on a phone" loading="lazy"></div>
+        </div>
+        <div>
+          <span class="tag-demo" data-i18n="demoTag">Demo · sample brand</span>
+          <h3 data-i18n="p2Title">Webinar landing page with lead flow</h3>
+          <p data-i18n="p2Text">A sign-up page for a free SQL webinar. The form checks name, email and phone, the thank-you state adds calendar details, and a behind-the-scenes panel shows the automation a live site runs: Mailchimp tag, confirmation email, SMS reminder.</p>
+          <ul class="checks">
+            <li data-i18n="p2c1">Validated form with consent</li>
+            <li data-i18n="p2c2">Countdown and seats-left bar</li>
+            <li data-i18n="p2c3">Thank-you state and calendar details</li>
+            <li data-i18n="p2c4">Lead flow: Mailchimp, email, SMS</li>
+          </ul>
+          <ul class="chips"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Mailchimp</li><li>n8n</li><li>SMS</li></ul>
+          <a class="btn btn-solid" href="demos/rowcount/" target="_blank" rel="noopener" data-i18n="openDemo">Open live demo ↗</a>
+          <div class="thumbs">
+            <a href="assets/shots/rowcount-done.png" target="_blank" rel="noopener"><img src="assets/shots/rowcount-done.png" width="1440" height="900" alt="Thank-you state with the lead flow log" loading="lazy"><span data-i18n="t4">Thank-you + lead flow</span></a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow" data-i18n="servicesEyebrow">Services</div>
+        <h2 data-i18n="servicesTitle">What I build</h2>
+      </div>
+      <div class="grid">
+        <div class="card"><span class="num">01</span><h3 data-i18n="s1">Landing pages</h3><p data-i18n="s1t">Single-goal pages in clean HTML, CSS and JS. Fast, mobile-first and easy to edit.</p></div>
+        <div class="card"><span class="num">02</span><h3 data-i18n="s2">Forms & lead flow</h3><p data-i18n="s2t">Every submission lands where you need it: Google Sheets, CRM, Mailchimp, email or Telegram.</p></div>
+        <div class="card"><span class="num">03</span><h3 data-i18n="s3">n8n workflows</h3><p data-i18n="s3t">Webhooks, schedules, OAuth integrations, retries and error alerts, documented so you can maintain them.</p></div>
+        <div class="card"><span class="num">04</span><h3 data-i18n="s4">AI chatbots</h3><p data-i18n="s4t">Telegram and WhatsApp bots that answer from your documents and hand the chat to a person when needed.</p></div>
+        <div class="card"><span class="num">05</span><h3 data-i18n="s5">Instagram DM automation</h3><p data-i18n="s5t">ManyChat flows for comments, DMs, lead capture and bookings.</p></div>
+        <div class="card"><span class="num">06</span><h3 data-i18n="s6">API integrations</h3><p data-i18n="s6t">Connecting the tools you already use, with logs and alerts when something fails.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="process" style="padding-top: 0;">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow" data-i18n="processEyebrow">Process</div>
+        <h2 data-i18n="processTitle">How I work</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><h3 data-i18n="st1">Scope in writing</h3><p data-i18n="st1t">A short call or chat, then the scope, price and deadline in writing before any work starts.</p></div>
+        <div class="step"><h3 data-i18n="st2">A plan you approve</h3><p data-i18n="st2t">A wireframe or a workflow map first, so you see the structure before the build.</p></div>
+        <div class="step"><h3 data-i18n="st3">Progress every 1–2 days</h3><p data-i18n="st3t">Updates with a link you can click, not just a status message.</p></div>
+        <div class="step"><h3 data-i18n="st4">Clean handover</h3><p data-i18n="st4t">You get the code, all access and a short video walkthrough.</p></div>
+      </div>
+      <div class="stack">
+        <span class="eyebrow" data-i18n="stackLabel">Tools</span>
+        <span>HTML</span><span>CSS</span><span>JavaScript</span><span>n8n</span><span>Google Sheets</span><span>Webhooks</span><span>REST API</span><span>OpenAI</span><span>Gemini</span><span>Claude</span><span>Telegram Bot API</span><span>ManyChat</span><span>Mailchimp</span><span>Stripe</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="about">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow" data-i18n="aboutEyebrow">About</div>
+        <h2 data-i18n="aboutTitle">Small builds that save hours</h2>
+        <p data-i18n="aboutText">I'm Maksym, a freelance developer based in Poland. I build two things well: a landing page that turns visitors into enquiries, and the automation that takes manual follow-up off your plate.</p>
+      </div>
+      <div class="hire">
+        <h3 data-i18n="hireTitle">Let's talk about your project</h3>
+        <p data-i18n="hireText">Send me a message on the platform that brought you here. I reply on working days, CET time zone.</p>
+        <ul class="langs-spoken" aria-label="Languages">
+          <li>English</li><li>Polski</li><li>Українська</li><li>Русский</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year">2026</span> <span data-i18n="name">Maksym</span></span>
+    <span data-i18n="footNote">Demo brands (Stożek, Rowcount) are fictional; the code is real.</span>
+  </div>
+</footer>
+
+<script>
+  const T = {
+    en: {
+      title: "Maksym — Landing pages & n8n automation",
+      desc: "Fast landing pages in clean HTML, CSS and JavaScript, plus the n8n automation behind them: forms to Google Sheets, CRM, email and Telegram, AI chatbots and ManyChat."
+    },
+    pl: {
+      title: "Maksym — landing page i automatyzacje n8n",
+      desc: "Szybkie landing page w czystym HTML, CSS i JavaScript oraz automatyzacje n8n: formularze do Arkuszy Google, CRM, maila i Telegrama, chatboty AI i ManyChat.",
+      navWork: "Projekty", navServices: "Usługi", navProcess: "Proces",
+      eyebrow: "Freelancer · Polska (CET)",
+      h1: "Landing page, który łapie <span class=\"hl\">każde zgłoszenie</span>, i automatyzacja, która na nie odpowiada.",
+      lead: "Robię szybkie strony mobile-first w czystym HTML, CSS i JavaScript, a formularz podłączam przez n8n do Arkuszy Google, CRM, maila albo Telegrama. Bez przepisywania i bez zgubionych zapytań.",
+      ctaWork: "Zobacz dema", ctaServices: "Co robię",
+      fact1: "Landing page", fact2: "Automatyzacje n8n", fact3: "Chatboty AI", fact4: "ManyChat",
+      flowAria: "Przykładowa obsługa zgłoszenia",
+      flowTitle: "Gdy przychodzi zgłoszenie",
+      f1: "Formularz wysłany", f1s: "imię, e-mail, telefon",
+      f2: "Scenariusz n8n", f2s: "walidacja · duplikaty · ocena",
+      f3s: "nowy wiersz w arkuszu", f4s: "powiadomienie dla Ciebie", f5s: "odpowiedź do klienta",
+      flowFoot: "≈ 2 sekundy, bez przepisywania",
+      workEyebrow: "Projekty", workTitle: "Projekty demo",
+      workIntro: "Dwa działające dema, które pokazują cały proces, a nie tylko wygląd. Marki i dane są przykładowe, ale wszystko, co da się kliknąć, działa.",
+      demoTag: "Demo · przykładowa marka",
+      p1Title: "Strona produktu z płatnością w jednym kroku",
+      p1Text: "Strona sklepu z jednym produktem: ręcznie robionym dripperem do kawy. Przycisk Kup prowadzi od razu do płatności (karta, Apple Pay, Google Pay, BLIK), kupujący widzi mail z potwierdzeniem, a właściciel każde opłacone zamówienie w jednej tabeli.",
+      p1c1: "Płatność w jednym kroku, gotowa pod Stripe", p1c2: "Podgląd maila z potwierdzeniem",
+      p1c3: "Widok właściciela: tabela zamówień i przychód", p1c4: "Interaktywny timer parzenia i wybór koloru",
+      openDemo: "Otwórz demo ↗",
+      t1: "Płatność", t2: "Opłacone + mail", t3: "Widok właściciela", t4: "Podziękowanie + przepływ leada",
+      p2Title: "Landing webinaru z obsługą zgłoszeń",
+      p2Text: "Strona zapisu na darmowy webinar o SQL. Formularz sprawdza imię, e-mail i telefon, po zapisie pokazuje podziękowanie z danymi do kalendarza, a panel „za kulisami” pokazuje automatyzację na działającej stronie: tag w Mailchimp, mail z potwierdzeniem, przypomnienie SMS.",
+      p2c1: "Formularz z walidacją i zgodą", p2c2: "Odliczanie i pasek wolnych miejsc",
+      p2c3: "Podziękowanie i dane do kalendarza", p2c4: "Przepływ leada: Mailchimp, e-mail, SMS",
+      servicesEyebrow: "Usługi", servicesTitle: "Co robię",
+      s1: "Landing page", s1t: "Strony z jednym celem w czystym HTML, CSS i JS. Szybkie, mobile-first i łatwe do edycji.",
+      s2: "Formularze i zgłoszenia", s2t: "Każde zgłoszenie trafia tam, gdzie trzeba: do Arkuszy Google, CRM, Mailchimp, na maila albo do Telegrama.",
+      s3: "Automatyzacje n8n", s3t: "Webhooki, harmonogramy, integracje OAuth, ponowienia i alerty o błędach, z dokumentacją do samodzielnej obsługi.",
+      s4: "Chatboty AI", s4t: "Boty na Telegramie i WhatsAppie, które odpowiadają na podstawie Twoich dokumentów i w razie potrzeby przekazują rozmowę człowiekowi.",
+      s5: "Automatyzacja DM na Instagramie", s5t: "Scenariusze ManyChat: komentarze, wiadomości, zbieranie zgłoszeń i rezerwacje.",
+      s6: "Integracje API", s6t: "Łączę narzędzia, z których już korzystasz, z logami i alertami, gdy coś pójdzie nie tak.",
+      processEyebrow: "Proces", processTitle: "Jak pracuję",
+      st1: "Zakres na piśmie", st1t: "Krótka rozmowa albo czat, potem zakres, cena i termin na piśmie, zanim zacznę pracę.",
+      st2: "Plan do akceptacji", st2t: "Najpierw makieta albo mapa automatyzacji, żeby strukturę było widać przed wdrożeniem.",
+      st3: "Postęp co 1–2 dni", st3t: "Aktualizacje z linkiem do klikania, a nie tylko status w wiadomości.",
+      st4: "Porządne przekazanie", st4t: "Dostajesz kod, wszystkie dostępy i krótkie wideo z instrukcją.",
+      stackLabel: "Narzędzia",
+      aboutEyebrow: "O mnie", aboutTitle: "Małe wdrożenia, które oszczędzają godziny",
+      aboutText: "Nazywam się Maksym, jestem freelancerem z Polski. Robię dobrze dwie rzeczy: landing page, który zamienia odwiedzających w zapytania, i automatyzację, która zdejmuje z Ciebie ręczną obsługę zgłoszeń.",
+      hireTitle: "Porozmawiajmy o Twoim projekcie",
+      hireText: "Napisz do mnie przez platformę, z której tu trafiasz. Odpowiadam w dni robocze, strefa czasowa CET.",
+      footNote: "Marki demo (Stożek, Rowcount) są fikcyjne, kod jest prawdziwy."
+    },
+    uk: {
+      title: "Максим — лендінги та автоматизація n8n",
+      desc: "Швидкі лендінги на чистому HTML, CSS і JavaScript та автоматизація n8n за ними: форми в Google Sheets, CRM, на пошту й у Telegram, AI-чатботи та ManyChat.",
+      name: "Максим",
+      navWork: "Роботи", navServices: "Послуги", navProcess: "Процес",
+      eyebrow: "Фрилансер · Польща (CET)",
+      h1: "Лендінги, які ловлять <span class=\"hl\">кожну заявку</span>, і автоматизація, яка на неї відповідає.",
+      lead: "Роблю швидкі адаптивні сторінки на чистому HTML, CSS і JavaScript, а форму через n8n підключаю до Google Sheets, CRM, пошти чи Telegram. Без ручного копіювання і без загублених заявок.",
+      ctaWork: "Дивитися демо", ctaServices: "Що я роблю",
+      fact1: "Лендінги", fact2: "Автоматизація n8n", fact3: "AI-чатботи", fact4: "ManyChat",
+      flowAria: "Приклад обробки заявки",
+      flowTitle: "Коли приходить заявка",
+      f1: "Форму надіслано", f1s: "ім'я, email, телефон",
+      f2: "Сценарій n8n", f2s: "перевірка · дублі · оцінка",
+      f3s: "новий рядок у таблиці", f4s: "сповіщення вам", f5s: "відповідь клієнту",
+      flowFoot: "≈ 2 секунди, без ручного копіювання",
+      workEyebrow: "Роботи", workTitle: "Демо-проєкти",
+      workIntro: "Два робочі демо, які показують увесь процес, а не лише дизайн. Бренди й дані вигадані, але все, що можна натиснути, працює.",
+      demoTag: "Демо · вигаданий бренд",
+      p1Title: "Сторінка товару з оплатою в один крок",
+      p1Text: "Сторінка магазину з одним товаром — керамічним дрипером для кави. Кнопка «Купити» веде одразу до оплати (картка, Apple Pay, Google Pay, BLIK), покупець бачить лист-підтвердження, а власник — кожне оплачене замовлення в одній таблиці.",
+      p1c1: "Оплата в один крок, готова під Stripe", p1c2: "Попередній перегляд листа-підтвердження",
+      p1c3: "Кабінет власника: таблиця замовлень і виручка", p1c4: "Інтерактивний таймер заварювання і вибір кольору",
+      openDemo: "Відкрити демо ↗",
+      t1: "Оплата", t2: "Оплачено + лист", t3: "Кабінет власника", t4: "Подяка + шлях заявки",
+      p2Title: "Лендінг вебінару з обробкою заявок",
+      p2Text: "Сторінка реєстрації на безкоштовний вебінар з SQL. Форма перевіряє ім'я, email і телефон, після реєстрації показує подяку з даними для календаря, а панель «за лаштунками» показує автоматизацію на робочому сайті: тег у Mailchimp, лист-підтвердження, SMS-нагадування.",
+      p2c1: "Форма з валідацією і згодою", p2c2: "Зворотний відлік і смуга вільних місць",
+      p2c3: "Подяка і дані для календаря", p2c4: "Шлях заявки: Mailchimp, email, SMS",
+      servicesEyebrow: "Послуги", servicesTitle: "Що я роблю",
+      s1: "Лендінги", s1t: "Сторінки з однією метою на чистому HTML, CSS і JS. Швидкі, адаптивні, легко редагувати.",
+      s2: "Форми й заявки", s2t: "Кожна заявка потрапляє куди треба: у Google Sheets, CRM, Mailchimp, на пошту чи в Telegram.",
+      s3: "Автоматизації n8n", s3t: "Вебхуки, розклади, OAuth-інтеграції, повтори й сповіщення про помилки, з документацією для самостійної підтримки.",
+      s4: "AI-чатботи", s4t: "Боти в Telegram і WhatsApp, які відповідають за вашими документами й за потреби передають розмову людині.",
+      s5: "Автоматизація Instagram Direct", s5t: "Сценарії ManyChat: коментарі, повідомлення, збір заявок і записи.",
+      s6: "Інтеграції API", s6t: "З'єдную сервіси, якими ви вже користуєтесь, з логами й сповіщеннями, якщо щось зламалось.",
+      processEyebrow: "Процес", processTitle: "Як я працюю",
+      st1: "Обсяг письмово", st1t: "Коротка розмова чи чат, потім обсяг, ціна і термін письмово, перш ніж я почну.",
+      st2: "План на погодження", st2t: "Спершу макет або схема автоматизації, щоб ви бачили структуру до розробки.",
+      st3: "Прогрес кожні 1–2 дні", st3t: "Оновлення з посиланням, яке можна відкрити, а не просто статус у повідомленні.",
+      st4: "Акуратна передача", st4t: "Ви отримуєте код, усі доступи й коротку відеоінструкцію.",
+      stackLabel: "Інструменти",
+      aboutEyebrow: "Про мене", aboutTitle: "Невеликі проєкти, що економлять години",
+      aboutText: "Мене звати Максим, я фрилансер із Польщі. Добре роблю дві речі: лендінг, який перетворює відвідувачів на заявки, і автоматизацію, яка знімає з вас ручну обробку цих заявок.",
+      hireTitle: "Обговорімо ваш проєкт",
+      hireText: "Напишіть мені на платформі, з якої ви сюди потрапили. Відповідаю в робочі дні, часовий пояс CET.",
+      footNote: "Демо-бренди (Stożek, Rowcount) вигадані, код справжній."
+    }
+  };
+
+  // English texts live in the HTML; keep a copy so switching back works.
+  const base = {};
+  document.querySelectorAll('[data-i18n]').forEach(el => { base[el.dataset.i18n] = el.textContent; });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => { base[el.dataset.i18nHtml] = el.innerHTML; });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { base[el.dataset.i18nAria] = el.getAttribute('aria-label'); });
+
+  function setLang(lang) {
+    const dict = Object.assign({}, base, T.en, T[lang] || {});
+    document.documentElement.lang = lang;
+    document.title = dict.title;
+    document.querySelector('meta[name="description"]').setAttribute('content', dict.desc);
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = dict[el.dataset.i18n]; });
+    document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = dict[el.dataset.i18nHtml]; });
+    document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', dict[el.dataset.i18nAria]); });
+    document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    try { localStorage.setItem('lang', lang); } catch (e) {}
+  }
+
+  function pickLang() {
+    const fromUrl = new URLSearchParams(location.search).get('lang');
+    const norm = l => (l === 'ua' ? 'uk' : l);
+    if (fromUrl && T[norm(fromUrl)]) return norm(fromUrl);
+    try { const saved = localStorage.getItem('lang'); if (saved && T[saved]) return saved; } catch (e) {}
+    const nav = (navigator.languages || [navigator.language || 'en']).map(l => l.slice(0, 2).toLowerCase());
+    return nav.find(l => T[l]) || 'en';
+  }
+
+  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  document.getElementById('year').textContent = new Date().getFullYear();
+  setLang(pickLang());
+</script>
+</body>
+</html>
