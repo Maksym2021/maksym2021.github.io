@@ -7,7 +7,7 @@
 <meta name="description" content="Fast landing pages in clean HTML, CSS and JavaScript, plus the n8n automation behind them: forms to Google Sheets, CRM, email and Telegram, AI chatbots and ManyChat.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Maksym — Landing pages & n8n automation">
-<meta property="og:description" content="Landing pages that catch every lead, and automation that answers it. Two working demos inside.">
+<meta property="og:description" content="Landing pages that catch every lead, and automation that answers it. Three working demos inside.">
 <meta property="og:url" content="https://maksym2021.github.io/">
 <meta property="og:image" content="https://maksym2021.github.io/assets/covers/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -311,7 +311,7 @@
       <div class="section-head">
         <div class="eyebrow" data-i18n="workEyebrow">Work</div>
         <h2 data-i18n="workTitle">Demo projects</h2>
-        <p data-i18n="workIntro">Two working demos that show the whole flow, not just the design. The brands and data are samples; everything you can click works.</p>
+        <p data-i18n="workIntro">Three working demos that show the whole flow, not just the design. The brands and data are samples; everything you can click works.</p>
       </div>
 
       <article class="project">
@@ -364,6 +364,32 @@
           <a class="btn btn-solid" href="demos/rowcount/" target="_blank" rel="noopener" data-i18n="openDemo">Open live demo ↗</a>
           <div class="thumbs">
             <a href="assets/shots/rowcount-done.png" target="_blank" rel="noopener"><img src="assets/shots/rowcount-done.png" width="1440" height="900" alt="Thank-you state with the lead flow log" loading="lazy"><span data-i18n="t4">Thank-you + lead flow</span></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="project">
+        <div class="shots">
+          <a class="browser" href="demos/leadflow/" target="_blank" rel="noopener" aria-label="Open the Pora lead flow demo">
+            <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+            <img src="assets/shots/leadflow-desktop.png" width="1440" height="900" alt="Salon enquiry form with the AI reply next to the n8n workflow run" loading="lazy">
+          </a>
+          <div class="phone"><img src="assets/shots/leadflow-mobile.png" width="390" height="844" alt="Pora lead flow demo on a phone" loading="lazy"></div>
+        </div>
+        <div>
+          <span class="tag-demo" data-i18n="demoTag">Demo · sample brand</span>
+          <h3 data-i18n="p3Title">Enquiry automation: AI reply, Google Sheets, Telegram</h3>
+          <p data-i18n="p3Text">A salon's contact form connected to an n8n workflow. AI sorts each enquiry (booking, price, question, complaint) and replies in the client's language. The workflow logs a row in Google Sheets and alerts the owner in Telegram. The workflow file is ready to import into n8n.</p>
+          <ul class="checks">
+            <li data-i18n="p3c1">Replies in Polish, English or Ukrainian</li>
+            <li data-i18n="p3c2">Every enquiry logged in Google Sheets</li>
+            <li data-i18n="p3c3">Telegram alert, complaints flagged urgent</li>
+            <li data-i18n="p3c4">Downloadable n8n workflow (7 nodes)</li>
+          </ul>
+          <ul class="chips"><li>n8n</li><li>OpenAI</li><li>Google Sheets</li><li>Telegram Bot API</li><li>Webhook</li><li>JavaScript</li></ul>
+          <a class="btn btn-solid" href="demos/leadflow/" target="_blank" rel="noopener" data-i18n="openDemo">Open live demo ↗</a>
+          <div class="thumbs">
+            <a href="assets/shots/leadflow-results.png" target="_blank" rel="noopener"><img src="assets/shots/leadflow-results.png" width="1440" height="900" alt="Google Sheets row and Telegram alert" loading="lazy"><span data-i18n="t5">Sheet + Telegram alert</span></a>
           </div>
         </div>
       </article>
@@ -453,7 +479,7 @@
       f3s: "nowy wiersz w arkuszu", f4s: "powiadomienie dla Ciebie", f5s: "odpowiedź do klienta",
       flowFoot: "≈ 2 sekundy, bez przepisywania",
       workEyebrow: "Projekty", workTitle: "Projekty demo",
-      workIntro: "Dwa działające dema, które pokazują cały proces, a nie tylko wygląd. Marki i dane są przykładowe, ale wszystko, co da się kliknąć, działa.",
+      workIntro: "Trzy działające dema, które pokazują cały proces, a nie tylko wygląd. Marki i dane są przykładowe, ale wszystko, co da się kliknąć, działa.",
       demoTag: "Demo · przykładowa marka",
       p1Title: "Strona produktu z płatnością w jednym kroku",
       p1Text: "Strona sklepu z jednym produktem: ręcznie robionym dripperem do kawy. Przycisk Kup prowadzi od razu do płatności (karta, Apple Pay, Google Pay, BLIK), kupujący widzi mail z potwierdzeniem, a właściciel każde opłacone zamówienie w jednej tabeli.",
@@ -465,6 +491,11 @@
       p2Text: "Strona zapisu na darmowy webinar o SQL. Formularz sprawdza imię, e-mail i telefon, po zapisie pokazuje podziękowanie z danymi do kalendarza, a panel „za kulisami” pokazuje automatyzację na działającej stronie: tag w Mailchimp, mail z potwierdzeniem, przypomnienie SMS.",
       p2c1: "Formularz z walidacją i zgodą", p2c2: "Odliczanie i pasek wolnych miejsc",
       p2c3: "Podziękowanie i dane do kalendarza", p2c4: "Przepływ leada: Mailchimp, e-mail, SMS",
+      p3Title: "Automatyzacja zapytań: odpowiedź AI, Arkusz Google, Telegram",
+      p3Text: "Formularz kontaktowy salonu podłączony do workflow w n8n. AI rozpoznaje rodzaj zapytania (rezerwacja, cena, pytanie, reklamacja) i odpowiada w języku klienta. Workflow zapisuje wiersz w Arkuszu Google i powiadamia właściciela na Telegramie. Plik workflow jest gotowy do importu w n8n.",
+      p3c1: "Odpowiedzi po polsku, angielsku i ukraińsku", p3c2: "Każde zapytanie zapisane w Arkuszu Google",
+      p3c3: "Powiadomienie na Telegramie, reklamacje jako pilne", p3c4: "Workflow n8n do pobrania (7 node'ów)",
+      t5: "Arkusz + powiadomienie Telegram",
       servicesEyebrow: "Usługi", servicesTitle: "Co robię",
       s1: "Landing page", s1t: "Strony z jednym celem w czystym HTML, CSS i JS. Szybkie, mobile-first i łatwe do edycji.",
       s2: "Formularze i zgłoszenia", s2t: "Każde zgłoszenie trafia tam, gdzie trzeba: do Arkuszy Google, CRM, Mailchimp, na maila albo do Telegrama.",
@@ -501,7 +532,7 @@
       f3s: "новий рядок у таблиці", f4s: "сповіщення вам", f5s: "відповідь клієнту",
       flowFoot: "≈ 2 секунди, без ручного копіювання",
       workEyebrow: "Роботи", workTitle: "Демо-проєкти",
-      workIntro: "Два робочі демо, які показують увесь процес, а не лише дизайн. Бренди й дані вигадані, але все, що можна натиснути, працює.",
+      workIntro: "Три робочі демо, які показують увесь процес, а не лише дизайн. Бренди й дані вигадані, але все, що можна натиснути, працює.",
       demoTag: "Демо · вигаданий бренд",
       p1Title: "Сторінка товару з оплатою в один крок",
       p1Text: "Сторінка магазину з одним товаром — керамічним дрипером для кави. Кнопка «Купити» веде одразу до оплати (картка, Apple Pay, Google Pay, BLIK), покупець бачить лист-підтвердження, а власник — кожне оплачене замовлення в одній таблиці.",
@@ -513,6 +544,11 @@
       p2Text: "Сторінка реєстрації на безкоштовний вебінар з SQL. Форма перевіряє ім'я, email і телефон, після реєстрації показує подяку з даними для календаря, а панель «за лаштунками» показує автоматизацію на робочому сайті: тег у Mailchimp, лист-підтвердження, SMS-нагадування.",
       p2c1: "Форма з валідацією і згодою", p2c2: "Зворотний відлік і смуга вільних місць",
       p2c3: "Подяка і дані для календаря", p2c4: "Шлях заявки: Mailchimp, email, SMS",
+      p3Title: "Автоматизація заявок: відповідь AI, Google Sheets, Telegram",
+      p3Text: "Форма зворотного зв'язку салону, підключена до workflow в n8n. AI визначає тип заявки (запис, ціна, питання, скарга) і відповідає мовою клієнта. Workflow записує рядок у Google Sheets і сповіщає власника в Telegram. Файл workflow готовий до імпорту в n8n.",
+      p3c1: "Відповіді польською, англійською та українською", p3c2: "Кожна заявка записана в Google Sheets",
+      p3c3: "Сповіщення в Telegram, скарги позначені як термінові", p3c4: "Workflow n8n для завантаження (7 нод)",
+      t5: "Таблиця + сповіщення в Telegram",
       servicesEyebrow: "Послуги", servicesTitle: "Що я роблю",
       s1: "Лендінги", s1t: "Сторінки з однією метою на чистому HTML, CSS і JS. Швидкі, адаптивні, легко редагувати.",
       s2: "Форми й заявки", s2t: "Кожна заявка потрапляє куди треба: у Google Sheets, CRM, Mailchimp, на пошту чи в Telegram.",
