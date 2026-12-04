@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rytm Studio Telegram Bot · n8n AI agent demo</title>
+<meta name="description" content="Demo: a Telegram bot for a pilates and yoga studio, built with an n8n AI agent. It answers questions, offers free spots from Google Sheets, books the class and alerts the owner.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Telegram AI bot that books classes · n8n demo">
+<meta property="og:description" content="Chat with a studio's Telegram bot: an n8n AI agent answers, checks free spots in Google Sheets, books the class and alerts the owner.">
+<meta property="og:image" content="https://maksym2021.github.io/assets/covers/tgbot-en.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Layout: demo bar → intro → stage (Telegram chat | n8n run) → results (Google Sheet | owner alert) → inside the workflow → footer. */
+:root{
+  --bg:#F4F1EA; --surface:#FFFFFF; --soft:#EAE6DC; --ink:#1C211E; --muted:#5F6A64; --line:#DDD8CC;
+  --accent:#2F6B57; --accent-hover:#245544; --accent-ink:#FFFFFF; --accent-soft:#E0ECE5;
+  --flow-bg:#15171D; --flow-surface:#1E2129; --flow-line:#2D313C; --flow-ink:#E7E9EF; --flow-muted:#8D93A2;
+  --ok:#36C98A; --run:#F2B84B; --danger:#B42318;
+  --sheet-head:#F1F3F4; --sheet-line:#E1E3E6; --sheet-ink:#202124; --sheet-new:#FFF4C2; --sheet-green:#188038;
+  --tg-bg:#D9E4EC; --tg-bubble:#FFFFFF; --tg-out:#EFFDDE; --tg-ink:#1B1F24; --tg-meta:#7A8794; --tg-out-meta:#4FAE4E;
+  --tg-head:#517DA2; --tg-bar:#FFFFFF; --tg-key:#E9EEF2; --tg-keybtn:#FFFFFF; --tg-send:#3390EC;
+  --shadow:rgba(28,33,30,.22);
+  --f-display:"Instrument Serif",Georgia,serif;
+  --f-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111513; --surface:#1A1F1C; --soft:#242B27; --ink:#E8EEEA; --muted:#9BA8A1; --line:#2E3732;
+    --accent:#86CDB0; --accent-hover:#A3DBC4; --accent-ink:#0B261C; --accent-soft:#1D3229;
+    --flow-bg:#0B0D10; --flow-surface:#161920; --flow-line:#272B35;
+    --danger:#FF8F84;
+    --sheet-head:#23262B; --sheet-line:#33373D; --sheet-ink:#E3E5E8; --sheet-new:#4A3F12; --sheet-green:#5BB974;
+    --tg-bg:#0E1621; --tg-bubble:#182533; --tg-out:#2B5278; --tg-ink:#E9EEF3; --tg-meta:#7D8E9F; --tg-out-meta:#7DA8D3;
+    --tg-head:#17212B; --tg-bar:#17212B; --tg-key:#0F1A24; --tg-keybtn:#1E2C3A; --tg-send:#3D8FD9;
+    --shadow:rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111513; --surface:#1A1F1C; --soft:#242B27; --ink:#E8EEEA; --muted:#9BA8A1; --line:#2E3732;
+  --accent:#86CDB0; --accent-hover:#A3DBC4; --accent-ink:#0B261C; --accent-soft:#1D3229;
+  --flow-bg:#0B0D10; --flow-surface:#161920; --flow-line:#272B35;
+  --danger:#FF8F84;
+  --sheet-head:#23262B; --sheet-line:#33373D; --sheet-ink:#E3E5E8; --sheet-new:#4A3F12; --sheet-green:#5BB974;
+  --tg-bg:#0E1621; --tg-bubble:#182533; --tg-out:#2B5278; --tg-ink:#E9EEF3; --tg-meta:#7D8E9F; --tg-out-meta:#7DA8D3;
+  --tg-head:#17212B; --tg-bar:#17212B; --tg-key:#0F1A24; --tg-keybtn:#1E2C3A; --tg-send:#3D8FD9;
+  --shadow:rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.step-title{display:flex;align-items:baseline;gap:10px;font-weight:700;font-size:1rem;margin-bottom:12px}
+.step-title .n{font-family:var(--f-mono);font-size:.72rem;font-weight:700;width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;background:var(--ink);color:var(--bg);flex:none;transform:translateY(-1px)}
+
+/* Demo bar */
+.demobar{background:var(--ink);color:var(--bg);font-size:.86rem}
+.demobar .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-block:9px}
+.demobar b{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink)}
+.demobar a{margin-left:auto;font-weight:700;text-underline-offset:3px}
+
+/* Intro */
+.top{display:flex;align-items:center;gap:12px;padding-block:22px 6px}
+.logo{font-family:var(--f-display);font-style:italic;font-size:1.9rem;line-height:1;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.logo i{width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block}
+.top small{color:var(--muted);font-size:.9rem}
+.intro{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(20px,4vw,56px);align-items:end;padding-block:22px 34px}
+.intro h1{font-family:var(--f-display);font-weight:400;font-size:clamp(2.5rem,5.6vw,4.4rem);line-height:.98;letter-spacing:-.01em}
+.intro h1 em{color:var(--accent)}
+.lede{color:var(--muted);font-size:1.08rem;margin-top:16px;max-width:60ch}
+.stack{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.stack li{font-size:.82rem;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+
+/* Stage */
+.stage{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:24px;align-items:start}
+.chatcol{min-width:0}
+
+/* Telegram phone */
+.phone{background:var(--tg-bg);border-radius:22px;overflow:hidden;border:1px solid var(--line);min-width:0;display:flex;flex-direction:column;box-shadow:0 24px 50px -34px var(--shadow)}
+.tghead{display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--tg-head);color:#fff}
+.tghead .av{width:36px;height:36px;border-radius:50%;background:#86CDB0;color:#0B261C;display:grid;place-items:center;font-weight:800;flex:none}
+.tghead .av.alt{background:#F2B84B;color:#3A2600}
+.tghead b{display:block;font-size:.95rem;line-height:1.25}
+.tghead small{font-size:.76rem;opacity:.85}
+.chat{height:clamp(340px,56vh,470px);overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain}
+.chat.short{height:auto;min-height:220px;max-height:430px}
+.chat>:first-child{margin-top:auto}
+.chat:focus-visible{outline-offset:-3px}
+.day{align-self:center;font-size:.74rem;font-weight:700;color:#fff;background:rgba(0,0,0,.22);padding:3px 10px;border-radius:999px;margin:2px 0 6px}
+.msg{max-width:86%;padding:7px 10px 6px;border-radius:14px;font-size:.92rem;line-height:1.42;white-space:pre-line;overflow-wrap:anywhere;color:var(--tg-ink);box-shadow:0 1px 1px rgba(0,0,0,.1);animation:rise .3s ease-out}
+.msg.bot{align-self:flex-start;background:var(--tg-bubble);border-bottom-left-radius:4px}
+.msg.me{align-self:flex-end;background:var(--tg-out);border-bottom-right-radius:4px}
+.msg .meta{float:right;margin:7px 0 -4px 12px;font-size:.68rem;line-height:1;color:var(--tg-meta)}
+.msg.me .meta{color:var(--tg-out-meta)}
+.tgbar{display:flex;gap:8px;align-items:center;padding:6px 6px 6px 12px;background:var(--tg-bar);border-top:1px solid color-mix(in srgb,var(--tg-meta) 25%,transparent)}
+.tgbar input{flex:1;min-width:0;border:0;background:transparent;color:var(--tg-ink);font:500 16px var(--f-body);padding:8px 0}
+.tgbar input::placeholder{color:var(--tg-meta)}
+.tgbar input:focus{outline:none}
+.tgbar button{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--tg-send);color:#fff;display:grid;place-items:center;cursor:pointer}
+.tgbar button svg{width:20px;height:20px}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;background:var(--tg-key)}
+.keys button{appearance:none;border:0;border-radius:8px;background:var(--tg-keybtn);color:var(--tg-ink);font:600 .9rem var(--f-body);padding:11px 8px;cursor:pointer;box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.keys button:last-child{grid-column:1/-1}
+.busy .keys button,.busy .chips button,.busy .tgbar button{opacity:.55;cursor:progress}
+
+/* Quick replies */
+.quick{margin-top:14px}
+.quick p{font-size:.86rem;color:var(--muted);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chipbtn{appearance:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 12px;font:600 .86rem var(--f-body);cursor:pointer;text-align:left}
+.chipbtn:hover{border-color:var(--accent)}
+.runline{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:12px;font-size:.84rem;color:var(--muted)}
+.linkbtn{appearance:none;border:0;background:none;padding:0;font:700 .84rem var(--f-body);color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* n8n panel */
+.flow{background:var(--flow-bg);color:var(--flow-ink);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0;border:1px solid var(--flow-line)}
+.flow .step-title .n{background:var(--flow-ink);color:var(--flow-bg)}
+.flowhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 10px;align-items:center;font-family:var(--f-mono);font-size:.76rem;color:var(--flow-muted)}
+.flowhead .state{padding:3px 9px;border-radius:999px;border:1px solid var(--flow-line);white-space:nowrap}
+.flowhead .state.run{color:var(--run);border-color:color-mix(in srgb,var(--run) 50%,transparent)}
+.flowhead .state.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
+.nodes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.nodes>li+li{margin-top:14px}
+.node{position:relative;padding:9px 10px;border-radius:12px;background:var(--flow-surface);border:1px solid var(--flow-line);transition:border-color .25s,opacity .25s;opacity:.62}
+.nodes>li+li::before{content:"";position:absolute;left:28px;top:-15px;width:2px;height:14px;background:var(--flow-line)}
+.nodes>li.ok+li::before{background:var(--ok)}
+.nrow{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center}
+.ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:#262A34}
+.ic svg{width:20px;height:20px}
+.node b{display:block;font-size:.92rem;font-weight:700}
+.out{display:block;font-family:var(--f-mono);font-size:.72rem;color:var(--flow-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .t{font-family:var(--f-mono);font-size:.72rem;color:var(--flow-muted);min-width:54px;text-align:right}
+.node.run{opacity:1;border-color:var(--run)}
+.node.run>.nrow .ic{animation:pulse 1s infinite}
+.node.ok{opacity:1;border-color:color-mix(in srgb,var(--ok) 55%,transparent)}
+.node.ok .t{color:var(--ok)}
+.node.skip{opacity:.42}
+.subs{list-style:none;margin:10px 0 2px 50px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sub{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center;padding:6px 8px;border-radius:9px;border:1px dashed var(--flow-line);opacity:.5;transition:border-color .25s,opacity .25s}
+.sub .ic{width:28px;height:28px;border-radius:8px}
+.sub .ic svg{width:16px;height:16px}
+.sub b{display:block;font-size:.8rem;font-weight:700}
+.sub .out{font-size:.66rem;white-space:normal;overflow-wrap:anywhere}
+.sub.run{opacity:1;border-style:solid;border-color:var(--run)}
+.sub.run .ic{animation:pulse 1s infinite}
+.sub.ok{opacity:1;border-style:solid;border-color:color-mix(in srgb,var(--ok) 55%,transparent)}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--run) 25%,transparent)}}
+.flownote{font-size:.8rem;color:var(--flow-muted)}
+
+/* Results */
+.results{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,.8fr);gap:24px;margin-top:24px;align-items:start}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.sheetbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--sheet-line);color:var(--sheet-ink)}
+.sheetbar svg{width:22px;height:22px;flex:none}
+.sheetbar b{font-size:.92rem}
+.sheetbar span{margin-left:auto;font-size:.76rem;color:var(--muted)}
+.grid{overflow:auto;max-height:390px}
+table{border-collapse:collapse;width:100%;font-size:.8rem;color:var(--sheet-ink)}
+#tabBookings table{min-width:700px}
+#tabSchedule table{min-width:460px}
+th,td{border:1px solid var(--sheet-line);padding:6px 7px;text-align:left;vertical-align:top}
+th{background:var(--sheet-head);font-weight:700;font-size:.74rem;white-space:nowrap;position:sticky;top:0;z-index:1}
+th.rn,td.rn{width:30px;text-align:center;color:var(--muted);background:var(--sheet-head);font-family:var(--f-mono);font-size:.72rem}
+td.nw{white-space:nowrap}
+td.mono{font-size:.75rem}
+td.num,th.num{text-align:right;font-family:var(--f-mono)}
+tr.new td{animation:flash 2.4s ease-out}
+tr.new td.rn{animation:none}
+@keyframes flash{0%,40%{background:var(--sheet-new)}100%{background:transparent}}
+.st{display:inline-block;font-weight:700;font-size:.74rem;padding:2px 8px;border-radius:999px;white-space:nowrap;background:var(--soft)}
+.st.full{background:color-mix(in srgb,var(--danger) 18%,transparent);color:var(--danger)}
+.st.few{background:color-mix(in srgb,var(--run) 26%,transparent)}
+.st.done{background:color-mix(in srgb,var(--ok) 22%,transparent)}
+.tabs{display:flex;gap:2px;padding:0 8px;background:var(--sheet-head);border-top:1px solid var(--sheet-line)}
+.tabs button{appearance:none;border:0;border-top:3px solid transparent;background:transparent;font:700 .8rem var(--f-body);color:var(--muted);padding:8px 14px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--sheet-green);border-top-color:var(--sheet-green)}
+.sheetnote{font-size:.8rem;color:var(--muted);margin-top:10px}
+
+/* Inside */
+.inside{padding-block:64px 24px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px)}
+.inside h2{font-family:var(--f-display);font-weight:400;font-size:clamp(2rem,3.6vw,2.9rem);line-height:1}
+.inside p{color:var(--muted);margin-top:14px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{appearance:none;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:800 1rem/1 var(--f-body);padding:15px 20px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;transition:background .15s}
+.btn:hover{background:var(--accent-hover)}
+.btn-ghost{appearance:none;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;font:700 .92rem/1 var(--f-body);padding:12px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-ghost:hover{border-color:var(--muted)}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);font-family:var(--f-mono);font-size:.78rem;font-weight:700;color:var(--accent);padding-top:2px}
+.steps b{display:block}
+.steps span{color:var(--muted);font-size:.94rem}
+details{margin-top:18px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+summary{cursor:pointer;padding:12px 14px;font-weight:700}
+details pre{margin:0;padding:0 14px 14px;white-space:pre-wrap;font-family:var(--f-mono);font-size:.76rem;color:var(--muted)}
+footer{border-top:1px solid var(--line);margin-top:40px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;padding-block:22px 34px;font-size:.88rem;color:var(--muted)}
+footer a{font-weight:700;color:var(--ink)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+@media (max-width:900px){
+  .intro,.stage,.results,.inside{grid-template-columns:minmax(0,1fr)}
+  .stack{justify-content:flex-start}
+  .chatcol{max-width:520px;width:100%;justify-self:center}
+}
+@media (max-width:520px){
+  .flow{padding:18px}
+  .out{white-space:normal}
+  .demobar a{margin-left:0}
+  .subs{margin-left:0}
+}
+@media (max-width:360px){
+  .subs{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<div class="demobar"><div class="wrap">
+  <b>Demo</b>
+  <span>Telegram AI bot built with n8n. Rytm Studio, its classes, prices and clients are fictional.</span>
+  <a href="https://maksym2021.github.io/">Made by Maksym, see portfolio</a>
+</div></div>
+
+<header class="wrap">
+  <div class="top">
+    <a class="logo" href="#"><i aria-hidden="true"></i>Rytm Studio</a>
+    <small>Pilates &amp; yoga, Warsaw</small>
+  </div>
+  <div class="intro">
+    <div>
+      <h1>Answers questions and books the class, <em>right in&nbsp;Telegram.</em></h1>
+      <p class="lede">Chat with the studio's bot below, in English, Polish or Ukrainian. Next to it, the n8n AI agent runs: it checks free spots in Google Sheets, books the class once the client confirms and alerts the owner.</p>
+    </div>
+    <ul class="stack" aria-label="Tools used">
+      <li>n8n</li><li>AI Agent</li><li>OpenAI</li><li>Telegram Bot API</li><li>Google Sheets</li><li>HTML/CSS/JS</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stage" aria-label="Live demo">
+    <div class="chatcol" id="chatcol">
+      <h2 class="step-title"><span class="n">1</span>The client writes to the bot</h2>
+      <div class="phone">
+        <div class="tghead">
+          <span class="av" aria-hidden="true">R</span>
+          <div><b>Rytm Studio</b><small id="botStatus">bot</small></div>
+        </div>
+        <div class="chat" id="chat" role="log" aria-live="polite" aria-label="Chat with the Rytm Studio bot" tabindex="0"></div>
+        <form class="tgbar" id="chatForm" autocomplete="off">
+          <label class="sr" for="chatInput">Message to the bot</label>
+          <input id="chatInput" maxlength="300" placeholder="Message" enterkeyhint="send">
+          <button id="sendBtn" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6v6.6L15 12 3.4 13.8z" fill="currentColor"/></svg></button>
+        </form>
+        <div class="keys" id="keys" role="group" aria-label="Bot menu"></div>
+      </div>
+      <div class="quick">
+        <p>Quick replies for the demo, or type your own:</p>
+        <div class="chips" id="quick"></div>
+        <div class="runline"><span id="runInfo">Nothing sent yet.</span><button class="linkbtn" id="restart" type="button">Start the chat over</button></div>
+      </div>
+    </div>
+
+    <div class="flow" id="flow">
+      <h2 class="step-title"><span class="n">2</span>n8n runs the AI agent</h2>
+      <div class="flowhead" aria-live="polite"><span id="execId">Workflow: Rytm Studio Telegram bot</span><span class="state" id="flowState">Waiting for a message</span></div>
+      <ol class="nodes" id="nodes"></ol>
+      <p class="flownote">The agent books only after the client says yes, and only a time the Free spots tool returned. A second trigger in the same workflow sends a reminder at 18:00 the day before the class.</p>
+    </div>
+  </section>
+
+  <section class="results" aria-label="Results">
+    <div>
+      <h2 class="step-title"><span class="n">3</span>The booking lands in Google Sheets</h2>
+      <div class="sheet">
+        <div class="sheetbar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2" fill="var(--sheet-green)"/><path d="M7 8h10M7 12h10M7 16h10M12 8v10" stroke="#fff" stroke-width="1.6"/></svg>
+          <b>Rytm Studio · bookings</b><span id="rowCount"></span>
+        </div>
+        <div class="grid" id="tabBookings" role="tabpanel" aria-labelledby="tBookings" tabindex="0">
+          <table>
+            <thead><tr><th class="rn"></th><th>Booked at</th><th>Name</th><th>Phone</th><th>Class</th><th>Class time</th><th>Language</th><th>Chat ID</th><th>Status</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="grid" id="tabSchedule" role="tabpanel" aria-labelledby="tSchedule" tabindex="0" hidden>
+          <table>
+            <thead><tr><th class="rn"></th><th>Class time</th><th>Class</th><th class="num">Capacity</th><th class="num">Booked</th><th class="num">Spots left</th></tr></thead>
+            <tbody id="sched"></tbody>
+          </table>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Sheets in the file">
+          <button type="button" role="tab" id="tBookings" aria-selected="true" aria-controls="tabBookings">Bookings</button>
+          <button type="button" role="tab" id="tSchedule" aria-selected="false" aria-controls="tabSchedule" tabindex="-1">Schedule</button>
+        </div>
+      </div>
+      <p class="sheetnote">The Schedule tab counts bookings with a formula, so the Free spots tool always reads the current number of free places.</p>
+    </div>
+    <div>
+      <h2 class="step-title"><span class="n">4</span>The owner gets a Telegram alert</h2>
+      <div class="phone">
+        <div class="tghead"><span class="av alt" aria-hidden="true">R</span><div><b>Rytm Alerts</b><small>bot</small></div></div>
+        <div class="chat short" id="alerts" role="log" aria-live="polite" aria-label="Owner alerts" tabindex="0"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="inside" aria-labelledby="insideTitle">
+    <div>
+      <h2 id="insideTitle">What's inside the workflow</h2>
+      <p>16 n8n nodes in one file, ready to import. You connect OpenAI, Google Sheets and a Telegram bot, put your classes, prices and address into the prompt, and turn it on.</p>
+      <p>On this page the AI step runs in your browser with simple rules, so the demo is free and works offline. In the workflow file it is a real AI agent with chat memory and two Google Sheets tools.</p>
+      <div class="actions">
+        <a class="btn" href="rytm-booking-bot.json" download>Download workflow (.json)</a>
+        <a class="btn-ghost" href="https://maksym2021.github.io/">See other demos</a>
+      </div>
+      <details>
+        <summary>System prompt of the AI agent</summary>
+        <pre id="prompt"></pre>
+      </details>
+    </div>
+    <ol class="steps">
+      <li><div><b>Telegram Trigger</b><span>Gets every message the client sends, including taps on the menu buttons.</span></div></li>
+      <li><div><b>Prepare message</b><span>Takes the text, chat ID and name, and picks the menu language. A sticker or photo becomes a short note, so the agent asks for text.</span></div></li>
+      <li><div><b>Show typing</b><span>The client sees "typing…" while the agent works.</span></div></li>
+      <li><div><b>AI Agent</b><span>OpenAI model with a memory of the last 10 messages in each chat. Studio facts and rules are in the system prompt; replies follow the client's language.</span></div></li>
+      <li><div><b>Free spots (tool)</b><span>Reads the Schedule sheet. The agent offers only times with free places and never makes them up.</span></div></li>
+      <li><div><b>Book class (tool)</b><span>After the client confirms, adds a row to Bookings: name, phone, class, time, language and chat ID.</span></div></li>
+      <li><div><b>Check result + Owner needs to know?</b><span>Finds a new booking in the agent's tool calls, or a [[HANDOFF]] mark when a person should answer.</span></div></li>
+      <li><div><b>Alert owner</b><span>Telegram message to the owner with the booking or the client's question.</span></div></li>
+      <li><div><b>Reply to client</b><span>Sends the answer with the menu keyboard: prices, schedule, booking.</span></div></li>
+      <li><div><b>Daily reminder</b><span>A second trigger at 18:00 reads Bookings and reminds each client about tomorrow's class.</span></div></li>
+    </ol>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <span>Demo project by Maksym. The brand, prices and messages are fictional.</span>
+  <a href="https://maksym2021.github.io/">Portfolio</a>
+  <a href="../leadflow/">Demo: salon enquiries with AI</a>
+  <a href="../stozek/">Demo: product page with checkout</a>
+  <a href="../rowcount/">Demo: webinar sign-up</a>
+</div></footer>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms) => new Promise((r) => setTimeout(r, reduce ? Math.min(ms, 60) : ms));
+  const rand = (a, b) => Math.round(a + Math.random() * (b - a));
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pad = (n) => String(n).padStart(2, '0');
+  const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const hm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const stamp = (d) => `${ymd(d)} ${hm(d)}`;
+  const dur = (n) => n >= 1000 ? (n / 1000).toFixed(2) + ' s' : n + ' ms';
+
+  /* ---------- Studio data (fictional) ---------- */
+  const CLASSES = {
+    pilates: { en: 'Pilates', pl: 'Pilates', uk: 'Пілатес', acc: { en: 'pilates', pl: 'pilates', uk: 'пілатес' } },
+    yoga: { en: 'Yoga', pl: 'Joga', uk: 'Йога', acc: { en: 'yoga', pl: 'jogę', uk: 'йогу' } },
+    stretching: { en: 'Stretching', pl: 'Stretching', uk: 'Стретчинг', acc: { en: 'stretching', pl: 'stretching', uk: 'стретчинг' } }
+  };
+  // Weekly timetable, key = day of week (0 = Sunday).
+  const WEEK = {
+    1: [['08:00', 'pilates'], ['18:30', 'yoga']], 2: [['09:30', 'stretching'], ['19:00', 'pilates']],
+    3: [['07:30', 'yoga'], ['18:30', 'pilates']], 4: [['18:00', 'stretching'], ['19:30', 'yoga']],
+    5: [['08:00', 'pilates'], ['18:00', 'yoga']], 6: [['10:00', 'yoga'], ['11:30', 'pilates']],
+    0: [['11:00', 'stretching']]
+  };
+  const CAP = 10;
+  const CHAT = 512773498;
+  const CLIENT = 'Alex';
+  const hash = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+
+  // The "Schedule" sheet: classes of the next 8 days, bookable until 1 hour before the start.
+  const now = new Date();
+  const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const dayDiff = (d) => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - today0) / 864e5);
+  const SLOTS = [];
+  for (let i = 0; i <= 7; i++) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    for (const [time, cls] of WEEK[day.getDay()]) {
+      const [h, m] = time.split(':').map(Number);
+      const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m);
+      if (at - now < 36e5) continue;
+      const id = `${ymd(at)} ${time}`;
+      const seed = hash(id);
+      SLOTS.push({ id, at, cls, cap: CAP, booked: seed % 6 === 0 ? CAP : 3 + (seed % 6) });
+    }
+  }
+
+  /* ---------- Texts ---------- */
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const DAYS = {
+    en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    pl: ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'],
+    uk: ['Неділя', 'Понеділок', 'Вівторок', 'Середа', 'Четвер', 'Пʼятниця', 'Субота']
+  };
+  const REL = { en: ['Today', 'Tomorrow'], pl: ['Dziś', 'Jutro'], uk: ['Сьогодні', 'Завтра'] };
+  const when = (lang, s) => {
+    const d = s.at;
+    const diff = dayDiff(d);
+    const day = diff < 2 ? REL[lang][diff]
+      : lang === 'en' ? `${DAYS.en[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`
+        : `${DAYS[lang][d.getDay()]} ${pad(d.getDate())}.${pad(d.getMonth() + 1)}`;
+    return `${day}, ${hm(d)}`;
+  };
+  const what = (lang, s) => `${CLASSES[s.cls][lang]} · ${when(lang, s)}`;
+  const spots = (lang, n) => {
+    if (lang === 'en') return `${n} ${n === 1 ? 'spot' : 'spots'} left`;
+    const few = n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14);
+    if (lang === 'pl') return n === 1 ? '1 wolne miejsce' : few ? `${n} wolne miejsca` : `${n} wolnych miejsc`;
+    return n % 10 === 1 && n % 100 !== 11 ? `${n} вільне місце` : few ? `${n} вільні місця` : `${n} вільних місць`;
+  };
+
+  const TXT = {
+    en: {
+      hello: 'Hi! This is the Rytm Studio assistant 👋\nI can tell you about classes and prices, show free spots and book you in. Write in English, Polish or Ukrainian.',
+      prices: 'Prices at Rytm Studio:\n• Trial class (first visit): 25 PLN\n• Single class: 50 PLN\n• 8 classes within 30 days: 290 PLN\n• Unlimited month: 390 PLN\nYou pay at the studio, by card or cash.',
+      beginner: 'Yes, beginners are welcome in every class: each exercise has an easier version. A trial class costs 25 PLN.',
+      offerTrial: 'Shall I find you a spot for a trial class?',
+      schedule: (lines) => `Free spots in the coming days:\n${lines}\nReply with a number to book, or tell me the class and day.`,
+      askClass: 'Happy to book you in! Which class: pilates, yoga or stretching? Your first visit is a trial class for 25 PLN.',
+      askClassAgain: 'Which class would you like: pilates, yoga or stretching?',
+      offer: (cls, lines, n) => `Free spots for ${cls}:\n${lines}\n${n > 1 ? 'Which one suits you? Reply with the number.' : 'Shall I book it? Reply 1, or name another day.'}`,
+      notThatTime: (full) => full ? 'That class is already full.' : 'Nothing free at that time.',
+      noSpots: 'Sorry, there are no free spots for this class in the coming days.',
+      whichOne: (n) => n > 1 ? `Which option suits you? Reply with a number from 1 to ${n}.` : 'Reply 1 to take this spot, or name another day.',
+      askContact: (w) => `${w}. To book, send your name and phone number, for example: Anna, +48 123 456 789`,
+      askContactAgain: 'To finish the booking, send your name and phone number, for example: Anna, +48 123 456 789',
+      needPhone: (name) => `Thanks, ${name}! And your phone number?`,
+      needName: 'Got your number. What name should I put the booking under?',
+      confirm: (w, who) => `Please check:\n${w}\n${who}\nPayment at the studio: 25 PLN for a first visit, 50 PLN after that. Shall I book it?`,
+      confirmAgain: 'Shall I book it? Reply yes, or tell me what to change.',
+      booked: (w) => `Done, you're booked! ${w}.\nRytm Studio, ul. Przykładowa 12. Please come 10 minutes early, mats are provided. I'll send you a reminder the day before.`,
+      change: 'No problem. Which time suits you better?',
+      justFull: 'Sorry, that class has just filled up.\n',
+      address: 'We are at ul. Przykładowa 12, Warsaw, 5 minutes from the metro. There are changing rooms with showers and bike racks by the entrance.',
+      bring: 'Just comfortable clothes and water. Mats, towels and props are provided, and there are showers.',
+      cancel: 'You can cancel for free up to 12 hours before the class. I have passed your request to the studio team, and they will confirm in this chat.',
+      handoff: 'Good question, but I would rather not guess. I have passed it to the studio team, and they will reply in this chat soon.',
+      thanks: 'You are welcome! Write any time.',
+      ok: 'No problem! Write any time.',
+      hint: 'Use the menu below or just write your question.',
+      resume: { class: 'Which class would you like to book?', slot: 'Which option suits you? Reply with the number.', contact: 'To finish the booking, send your name and phone number.', confirm: 'Shall I book it?' },
+      keys: ['💰 Prices', '📅 Schedule', '✍️ Book a class']
+    },
+    pl: {
+      hello: 'Cześć! Tu asystent Rytm Studio 👋\nPodam ceny i grafik, sprawdzę wolne miejsca i zapiszę na zajęcia. Możesz pisać po polsku, angielsku lub ukraińsku.',
+      prices: 'Cennik Rytm Studio:\n• Zajęcia próbne (pierwsza wizyta): 25 zł\n• Pojedyncze zajęcia: 50 zł\n• Karnet 8 zajęć na 30 dni: 290 zł\n• Karnet open na miesiąc: 390 zł\nPłatność na miejscu, kartą lub gotówką.',
+      beginner: 'Tak, początkujący są mile widziani na wszystkich zajęciach: każde ćwiczenie ma łatwiejszą wersję. Zajęcia próbne kosztują 25 zł.',
+      offerTrial: 'Poszukać wolnego miejsca na zajęcia próbne?',
+      schedule: (lines) => `Wolne miejsca w najbliższych dniach:\n${lines}\nOdpisz numerem, żeby się zapisać, albo napisz, jakie zajęcia i kiedy.`,
+      askClass: 'Chętnie zapiszę! Na jakie zajęcia: pilates, jogę czy stretching? Pierwsza wizyta to zajęcia próbne za 25 zł.',
+      askClassAgain: 'Na jakie zajęcia: pilates, jogę czy stretching?',
+      offer: (cls, lines, n) => `Wolne miejsca na ${cls}:\n${lines}\n${n > 1 ? 'Który termin pasuje? Odpisz numerem.' : 'Rezerwować? Odpisz 1 albo podaj inny dzień.'}`,
+      notThatTime: (full) => full ? 'Te zajęcia są już pełne.' : 'W tym terminie nie ma wolnych miejsc.',
+      noSpots: 'Niestety w najbliższych dniach nie ma wolnych miejsc na te zajęcia.',
+      whichOne: (n) => n > 1 ? `Który termin pasuje? Odpisz numerem od 1 do ${n}.` : 'Odpisz 1, żeby zająć to miejsce, albo podaj inny dzień.',
+      askContact: (w) => `${w}. Do rezerwacji potrzebne są imię i numer telefonu, np.: Kasia, 123 456 789`,
+      askContactAgain: 'Do rezerwacji potrzebne są imię i numer telefonu, np.: Kasia, 123 456 789',
+      needPhone: (name) => `Dziękuję, ${name}! A numer telefonu?`,
+      needName: 'Numer zapisany. Na jakie imię zrobić rezerwację?',
+      confirm: (w, who) => `Sprawdź proszę:\n${w}\n${who}\nPłatność na miejscu: 25 zł za pierwszą wizytę, potem 50 zł. Potwierdzasz?`,
+      confirmAgain: 'Potwierdzasz rezerwację? Odpisz „tak” albo napisz, co zmienić.',
+      booked: (w) => `Gotowe, rezerwacja potwierdzona! ${w}.\nRytm Studio, ul. Przykładowa 12. Przyjdź 10 minut wcześniej, maty są na miejscu. Dzień przed zajęciami wyślę przypomnienie.`,
+      change: 'Jasne. Który termin pasuje bardziej?',
+      justFull: 'Niestety te zajęcia właśnie się zapełniły.\n',
+      address: 'Jesteśmy przy ul. Przykładowej 12 w Warszawie, 5 minut od metra. Na miejscu są szatnie z prysznicami i stojaki na rowery.',
+      bring: 'Wystarczy wygodny strój i woda. Maty, ręczniki i akcesoria są na miejscu, są też prysznice.',
+      cancel: 'Odwołanie jest bezpłatne do 12 godzin przed zajęciami. Prośba trafiła do obsługi studia, potwierdzenie przyjdzie w tym czacie.',
+      handoff: 'Dobre pytanie, ale wolę nie zgadywać. Przekazuję je obsłudze studia, odpowiedź przyjdzie w tym czacie.',
+      thanks: 'Proszę bardzo! Pisz śmiało w każdej chwili.',
+      ok: 'Jasne! Pisz śmiało w każdej chwili.',
+      hint: 'Wybierz opcję z menu poniżej albo napisz pytanie.',
+      resume: { class: 'Na jakie zajęcia zapisać?', slot: 'Który termin pasuje? Odpisz numerem.', contact: 'Do rezerwacji potrzebne są imię i numer telefonu.', confirm: 'Potwierdzasz rezerwację?' },
+      keys: ['💰 Cennik', '📅 Grafik', '✍️ Zapisz się']
+    },
+    uk: {
+      hello: 'Привіт! Це асистент Rytm Studio 👋\nПідкажу ціни й розклад, перевірю вільні місця і запишу на заняття. Можна писати українською, польською чи англійською.',
+      prices: 'Ціни в Rytm Studio:\n• Пробне заняття (перший візит): 25 зл\n• Разове заняття: 50 зл\n• 8 занять на 30 днів: 290 зл\n• Безлімітний місяць: 390 зл\nОплата на місці, карткою або готівкою.',
+      beginner: 'Так, новачкам раді на всіх заняттях: кожна вправа має легший варіант. Пробне заняття коштує 25 зл.',
+      offerTrial: 'Знайти вам місце на пробне заняття?',
+      schedule: (lines) => `Вільні місця найближчими днями:\n${lines}\nНапишіть номер, щоб записатися, або яке заняття і коли.`,
+      askClass: 'Із радістю запишу! Яке заняття: пілатес, йога чи стретчинг? Перший візит — пробне заняття за 25 зл.',
+      askClassAgain: 'Яке заняття вас цікавить: пілатес, йога чи стретчинг?',
+      offer: (cls, lines, n) => `Вільні місця на ${cls}:\n${lines}\n${n > 1 ? 'Який варіант підходить? Напишіть номер.' : 'Бронювати? Напишіть 1 або інший день.'}`,
+      notThatTime: (full) => full ? 'Це заняття вже заповнене.' : 'На цей час вільних місць немає.',
+      noSpots: 'На жаль, найближчими днями вільних місць на це заняття немає.',
+      whichOne: (n) => n > 1 ? `Який варіант підходить? Напишіть номер від 1 до ${n}.` : 'Напишіть 1, щоб зайняти це місце, або інший день.',
+      askContact: (w) => `${w}. Для запису надішліть імʼя та номер телефону, наприклад: Оксана, +48 123 456 789`,
+      askContactAgain: 'Щоб завершити запис, надішліть імʼя та номер телефону, наприклад: Оксана, +48 123 456 789',
+      needPhone: (name) => `Дякую, ${name}! А номер телефону?`,
+      needName: 'Номер маю. На яке імʼя оформити запис?',
+      confirm: (w, who) => `Перевірте, будь ласка:\n${w}\n${who}\nОплата на місці: 25 зл за перший візит, далі 50 зл. Підтверджуєте?`,
+      confirmAgain: 'Підтверджуєте запис? Напишіть «так» або що змінити.',
+      booked: (w) => `Готово, запис підтверджено! ${w}.\nRytm Studio, ul. Przykładowa 12. Приходьте за 10 хвилин до початку, килимки є на місці. Напередодні надішлю нагадування.`,
+      change: 'Без проблем. Який час підходить краще?',
+      justFull: 'На жаль, це заняття щойно заповнилося.\n',
+      address: 'Ми на ul. Przykładowa 12, Варшава, 5 хвилин від метро. Є роздягальні з душем і велопарковка біля входу.',
+      bring: 'Достатньо зручного одягу та води. Килимки, рушники й реквізит є на місці, є також душ.',
+      cancel: 'Скасувати можна безкоштовно за 12 годин до заняття. Запит передано команді студії, підтвердження прийде в цей чат.',
+      handoff: 'Гарне питання, але не хочу вгадувати. Передаю його команді студії, відповідь прийде в цей чат.',
+      thanks: 'Будь ласка! Пишіть будь-коли.',
+      ok: 'Гаразд! Пишіть будь-коли.',
+      hint: 'Оберіть пункт меню нижче або напишіть питання.',
+      resume: { class: 'На яке заняття вас записати?', slot: 'Який варіант підходить? Напишіть номер.', contact: 'Щоб завершити запис, надішліть імʼя та номер телефону.', confirm: 'Підтверджуєте запис?' },
+      keys: ['💰 Ціни', '📅 Розклад', '✍️ Записатися']
+    }
+  };
+
+  /* ---------- Simulated AI agent: the real workflow uses an OpenAI model with the prompt below ---------- */
+  const RX = {
+    human: /(human|real person|\bmanager\b|operator|call me|speak to|cz[lł]owiek|konsultant|zadzwo[nń]|porozmawia[cć] z|людин|менеджер|оператор|адміністратор|зателефонуйте|подзвоніть)/i,
+    cancel: /(cancel|odwo[lł]a|anulow|rezygn|скасу|відмін)/i,
+    price: /(💰|price|cost|how much|\bpass\b|membership|\bfee\b|\bile\b|cennik|\bcen[ayi]?\b|koszt|karnet|p[lł]atn|скільки|ціна|ціни|вартість|кошту|абонемент)/i,
+    schedule: /(📅|schedule|timetable|what time|free spots|\bopen\b|grafik|harmonogram|kiedy|o kt[oó]rej|wolne miejsc|розклад|коли|о котрій|вільні місця)/i,
+    book: /(✍|\bbook\b|booking|sign up|sign me|reserve|\btrial\b|zapis|zarezerw|um[oó]w|pr[oó]bn|запис|заброн|пробн)/i,
+    address: /(where|address|located|location|metro|parking|gdzie|adres|dojazd|dojecha|lokaliz|де ви|де знаход|де студ|адрес|як дістатися|як доїхати|паркінг|парков)/i,
+    bring: /(bring|\bmats?\b|towel|shower|changing room|what to wear|zabra[cć]|\bmat[ay]\b|r[eę]cznik|prysznic|przebieral|str[oó]j|взяти|килим|рушник|душ|роздягал|одяг)/i,
+    beginner: /(beginner|first time|never done|no experience|pocz[aą]tkuj|pierwszy raz|nigdy nie|новач|вперше|ніколи не)/i,
+    greet: /^\s*(hi|hello|hey|good (?:morning|afternoon|evening)|cze[sś][cć]|hej|dzie[nń] dobry|dobry wiecz[oó]r|witam)(?![a-z])|^\s*(привіт|вітаю|добрий день|доброго дня|добрий вечір)/i,
+    thanks: /(thank|thx|dzi[eę]k|дяку)/i,
+    yes: /^\s*(yes|yep|yeah|sure|ok|okay|confirm|book it|correct|tak|jasne|potwierdzam|zgoda|pewnie)(?![a-z])|^\s*(так|підтверджую|добре|звісно|ага)(?![а-яіїєґ])/i,
+    no: /^\s*(no|nope|nie)(?![a-z])|^\s*ні(?![а-яіїєґ])|change|another|different|zmie[nń]|\binn[aey]\b|\binny\b|інш|змін/i
+  };
+  const detectLang = (t) => {
+    if (/[а-яёіїєґ]/i.test(t)) return 'uk';
+    if (/[ąćęłńóśźż]/i.test(t) || /\b(czy|jest|ile|jutro|dzisiaj|wieczorem|rano|tak|nie|czesc|dzien|dobry|joga|jogi|zapisz|zapisac|umowic|chce|cennik|grafik|karnet|prosze|dzieki|dziekuje|gdzie|potwierdzam|termin|zajecia)\b/i.test(t)) return 'pl';
+    if (/\b(the|is|are|how|much|what|when|where|do|you|have|book|price|prices|schedule|yes|no|hi|hello|hey|please|tomorrow|today|want|can|thanks|thank|class|classes|pass|bring|change|evening|morning)\b/i.test(t)) return 'en';
+    return null;
+  };
+  const findClass = (t) => /pilates|пілатес|пилатес/i.test(t) ? 'pilates'
+    : /yoga|\bjog[aęiy]|йог/i.test(t) ? 'yoga'
+      : /stretch|rozci[aą]g|стретч|розтяж/i.test(t) ? 'stretching' : null;
+  const WD = [
+    /(sunday|\bsun\b|niedziel|неділ)/i, /(monday|\bmon\b|poniedzia|понеділ)/i, /(tuesday|\btue|wtor|вівтор)/i,
+    /(wednesday|\bwed\b|[sś]rod|серед)/i, /(thursday|\bthu|czwart|четвер)/i, /(friday|\bfri\b|pi[aą]t|пʼятниц|п'ятниц|пятниц)/i,
+    /(saturday|\bsat\b|sobot|субот)/i
+  ];
+  const parseFilter = (t) => {
+    const f = {
+      cls: findClass(t),
+      part: /(morning|\bam\b|rano|rana|przed po[lł]udniem|вранці|зранку|ранку)/i.test(t) ? 'am'
+        : /(evening|after work|tonight|\bpm\b|wiecz|po pracy|ввечері|вечір|вечор|після роботи)/i.test(t) ? 'pm' : null,
+      time: (t.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/) || []).slice(1).map(Number)
+    };
+    if (/(today|tonight|dzi[sś]|сьогодні)/i.test(t)) f.rel = [0];
+    else if (/(tomorrow|jutr|завтра)/i.test(t)) f.rel = [1];
+    else {
+      const wd = WD.map((rx, i) => (rx.test(t) ? i : -1)).filter((i) => i >= 0);
+      if (/(weekend|вихідн)/i.test(t)) wd.push(6, 0);
+      if (wd.length) f.wd = wd;
+    }
+    return f;
+  };
+  const hasWhen = (f) => Boolean(f.rel || f.wd || f.part || f.time.length);
+  const matches = (s, f) => (!f.cls || s.cls === f.cls)
+    && (!f.rel || f.rel.includes(dayDiff(s.at)))
+    && (!f.wd || f.wd.includes(s.at.getDay()))
+    && (!f.part || (f.part === 'am' ? s.at.getHours() < 12 : s.at.getHours() >= 17))
+    && (!f.time.length || (s.at.getHours() === f.time[0] && s.at.getMinutes() === f.time[1]));
+
+  const NAME_RX = /^[A-Za-zÀ-ÖØ-öø-ÿĀ-žА-ЯЁа-яёІіЇїЄєҐґʼ'’ -]{2,40}$/;
+  const parseContact = (t) => {
+    const m = t.match(/\+?\d[\d\s().-]{7,}\d/);
+    const phone = m && m[0].replace(/\D/g, '').length >= 9 ? m[0].replace(/\s+/g, ' ').trim() : '';
+    const rest = (m ? t.replace(m[0], ',') : t).replace(/(my name is|i am|i'm|nazywam si[eę]|mam na imi[eę]|jestem|мене звати|моє імʼя)/gi, ',');
+    const chunk = rest.split(/[,;:\n]/).map((c) => c.trim()).find((c) => NAME_RX.test(c) && c.split(/\s+/).length <= 3
+      && !RX.yes.test(c) && !RX.no.test(c) && !RX.greet.test(c) && !RX.thanks.test(c));
+    const name = chunk ? chunk.replace(/(^|[\s-])(\S)/g, (x, a, b) => a + b.toUpperCase()) : '';
+    return { phone, name };
+  };
+
+  const S = {};
+  const resetSession = () => Object.assign(S, { lang: 'en', step: 'idle', cls: null, offered: [], slot: null, name: '', phone: '', askedBook: false, justBooked: false, turns: 0 });
+  resetSession();
+
+  function think(text) {
+    const lang = detectLang(text) || S.lang;
+    S.lang = lang;
+    const L = TXT[lang];
+    const r = { lang, text, tools: [], reply: '', booking: null, owner: null };
+    const f = parseFilter(text);
+    const askedBook = S.askedBook;
+    S.askedBook = false;
+    S.justBooked = false;
+
+    // A person should answer: cancellations, "call me", complaints.
+    if (RX.cancel.test(text) || RX.human.test(text)) {
+      r.reply = RX.cancel.test(text) ? L.cancel : L.handoff;
+      r.owner = 'handoff';
+      return r;
+    }
+
+    // Booking steps.
+    if (S.step === 'confirm') {
+      if (RX.yes.test(text)) return book(r);
+      if (RX.no.test(text) && !hasWhen(f)) return offerReply(r, { cls: S.cls, time: [] }, L.change + '\n');
+    }
+    if (S.step === 'contact' && !/\?/.test(text) && !hasWhen(f) && !f.cls) {
+      const got = parseContact(text);
+      if (got.phone) S.phone = got.phone;
+      if (got.name) S.name = got.name;
+      if (got.phone || got.name) {
+        if (S.name && S.phone) {
+          S.step = 'confirm';
+          r.reply = L.confirm(what(lang, S.slot), `${S.name}, ${S.phone}`);
+        } else r.reply = S.phone ? L.needName : L.needPhone(S.name);
+        return r;
+      }
+    }
+    if (S.step === 'slot' && !f.cls) {
+      const pick = pickSlot(text, f);
+      if (pick) {
+        S.slot = pick; S.cls = pick.cls; S.offered = [];
+        if (S.name && S.phone) {
+          S.step = 'confirm';
+          r.reply = L.confirm(what(lang, pick), `${S.name}, ${S.phone}`);
+        } else {
+          S.step = 'contact';
+          r.reply = L.askContact(what(lang, pick));
+        }
+        return r;
+      }
+    }
+
+    // A new search: booking intent, a class, a "yes" to "shall I find a spot", or another day while booking.
+    const booking = S.step !== 'idle';
+    if (RX.book.test(text) || f.cls || (askedBook && RX.yes.test(text)) || (booking && hasWhen(f))) {
+      if (!f.cls) f.cls = S.cls;
+      if (f.cls) return offerReply(r, f);
+      if (hasWhen(f)) return scheduleReply(r, f);
+      S.step = 'class';
+      r.reply = L.askClass;
+      return r;
+    }
+
+    // Questions the bot can answer from the studio facts.
+    let faq = '';
+    if (RX.price.test(text)) faq = L.prices;
+    else if (RX.address.test(text)) faq = L.address;
+    else if (RX.bring.test(text)) faq = L.bring;
+    else if (RX.beginner.test(text)) faq = L.beginner;
+    else if (RX.schedule.test(text) || hasWhen(f)) return scheduleReply(r, f);
+    else if (RX.greet.test(text)) faq = L.hello;
+    else if (RX.thanks.test(text)) faq = L.thanks;
+    if (faq) {
+      if (booking) r.reply = `${faq}\n\n${L.resume[S.step]}`;
+      else if (faq === L.prices || faq === L.beginner) { r.reply = `${faq}\n${L.offerTrial}`; S.askedBook = true; }
+      else r.reply = faq;
+      return r;
+    }
+
+    if (askedBook && RX.no.test(text)) { r.reply = L.ok; return r; }
+
+    // A short unclear message: ask again for what is missing, or point to the menu.
+    const letters = text.replace(/[^\p{L}\p{N}]/gu, '').length;
+    if (letters < 3 || (!/\?/.test(text) && text.length < 12)) {
+      r.reply = S.step === 'contact' ? L.askContactAgain : S.step === 'slot' ? L.whichOne(S.offered.length)
+        : S.step === 'class' ? L.askClassAgain : S.step === 'confirm' ? L.confirmAgain : L.hint;
+      return r;
+    }
+
+    // Anything else goes to a person instead of a guess; an open booking stays open.
+    r.reply = booking ? `${L.handoff}\n\n${L.resume[S.step]}` : L.handoff;
+    r.owner = 'handoff';
+    return r;
+  }
+
+  function pickSlot(t, f) {
+    if (RX.yes.test(t) && S.offered.length === 1) return S.offered[0];
+    const one = t.match(/^\D*([1-9])\D*$/);
+    const i = one ? Number(one[1]) - 1
+      : /(first|1st|pierwsz|перш)/i.test(t) ? 0 : /(second|2nd|drug|друг)/i.test(t) ? 1 : /(third|3rd|trzec|трет)/i.test(t) ? 2 : -1;
+    if (i >= 0) return S.offered[i] || null;
+    if (hasWhen(f)) return S.offered.find((s) => matches(s, f)) || null;
+    return null;
+  }
+
+  function offerReply(r, f, prefix = '') {
+    const L = TXT[r.lang];
+    const free = SLOTS.filter((s) => s.booked < s.cap && s.cls === f.cls);
+    let list = free.filter((s) => matches(s, f));
+    const exact = list.length > 0;
+    const full = !exact && SLOTS.some((s) => s.booked >= s.cap && matches(s, f));
+    if (!exact) list = free;
+    list = list.slice(0, 3);
+    r.tools.push({ tool: 'free', out: `${SLOTS.length} rows → ${list.length} offered` });
+    S.cls = f.cls; S.offered = list; S.step = list.length ? 'slot' : 'idle';
+    if (!list.length) { r.reply = prefix + L.noSpots; return r; }
+    const lines = list.map((s, i) => `${i + 1}. ${when(r.lang, s)} · ${spots(r.lang, s.cap - s.booked)}`).join('\n');
+    const head = !exact && hasWhen(f) ? L.notThatTime(full) + '\n' : '';
+    r.reply = prefix + head + L.offer(CLASSES[f.cls].acc[r.lang], lines, list.length);
+    return r;
+  }
+
+  function scheduleReply(r, f) {
+    const L = TXT[r.lang];
+    const free = SLOTS.filter((s) => s.booked < s.cap);
+    let list = free.filter((s) => matches(s, f));
+    const full = SLOTS.some((s) => s.booked >= s.cap && matches(s, f));
+    const head = list.length || !hasWhen(f) ? '' : L.notThatTime(full) + '\n';
+    if (!list.length) list = free;
+    list = list.slice(0, 5);
+    r.tools.push({ tool: 'free', out: `${SLOTS.length} rows → ${list.length} offered` });
+    S.cls = null; S.offered = list; S.step = list.length ? 'slot' : 'idle';
+    const lines = list.map((s, i) => `${i + 1}. ${when(r.lang, s)} · ${CLASSES[s.cls][r.lang]} · ${spots(r.lang, s.cap - s.booked)}`).join('\n');
+    r.reply = head + L.schedule(lines);
+    return r;
+  }
+
+  function book(r) {
+    const L = TXT[r.lang];
+    const s = S.slot;
+    r.tools.push({ tool: 'free', out: `${s.id} → ${s.cap - s.booked} free` });
+    if (s.booked >= s.cap) return offerReply(r, { cls: s.cls, time: [] }, L.justFull);
+    s.booked += 1;
+    r.booking = { at: new Date(), name: S.name, phone: S.phone, slot: s, lang: r.lang, chat: CHAT };
+    r.tools.push({ tool: 'book', out: 'append row' });
+    r.reply = L.booked(what(r.lang, s));
+    r.owner = 'booking';
+    Object.assign(S, { step: 'idle', offered: [], slot: null, cls: null, justBooked: true });
+    return r;
+  }
+
+  const PROMPT = `You are the Telegram assistant of Rytm Studio, a pilates and yoga studio in Warsaw.
+Now: {{ $now.setZone('Europe/Warsaw').toFormat('cccc yyyy-MM-dd HH:mm') }} (Europe/Warsaw).
+
+Studio facts:
+- Classes: Pilates 55 min, Yoga 60 min, Stretching 50 min. Up to 10 people per class. Beginners are welcome in every class.
+- Prices: trial class (first visit) 25 PLN, single class 50 PLN, 8 classes within 30 days 290 PLN, unlimited month 390 PLN. Payment at the studio, by card or cash.
+- Address: ul. Przykładowa 12, Warsaw, 5 minutes from the metro. Changing rooms with showers, bike racks. Mats and towels are provided.
+- Free cancellation up to 12 hours before the class.
+
+Rules:
+- Reply in the language of the client's last message: Polish, English or Ukrainian. Be short and friendly: 1 to 4 sentences or a short numbered list.
+- For times and free places, always call the "Free spots" tool. Offer at most 3 options that have Spots left above 0, numbered 1 to 3. Never invent times.
+- To book you need: the class, a Class time from the Schedule sheet, the client's name and phone number. Ask only for what is missing.
+- Before booking, repeat the class, day, time, name and phone, and ask the client to confirm.
+- After a clear yes: call "Free spots" again to check the place is still free, then call "Book class" once. Then confirm the booking and say a reminder comes the day before.
+- If you do not know the answer, or the client asks for a person, wants to cancel or complains: say the studio team will reply in this chat, and end your message with [[HANDOFF]].
+- Never ask for card details or passwords. Do not answer questions unrelated to the studio.`;
+  $('prompt').textContent = PROMPT;
+
+  /* ---------- n8n panel ---------- */
+  const ICON = {
+    tg: '<circle cx="12" cy="12" r="10" fill="#2AABEE"/><path d="M6.5 11.6l9.6-3.8c.5-.2.9.1.7.8l-1.6 7.6c-.1.5-.5.7-1 .4l-2.6-1.9-1.3 1.2c-.1.1-.3.2-.5.2l.2-2.7 4.8-4.4c.2-.2 0-.3-.3-.1l-6 3.8-2.6-.8c-.6-.2-.6-.6.6-1.1z" fill="#fff"/>',
+    code: '<path d="M8 6 3 12l5 6M16 6l5 6-5 6" stroke="#8AB4F8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    ai: '<path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z" fill="#86CDB0"/><circle cx="19" cy="19" r="2" fill="#86CDB0"/>',
+    model: '<circle cx="12" cy="12" r="9" fill="none" stroke="#E7E9EF" stroke-width="1.8"/><path d="M8 12h8M12 8v8" stroke="#E7E9EF" stroke-width="1.8" stroke-linecap="round"/>',
+    mem: '<ellipse cx="12" cy="6" rx="7" ry="3" fill="none" stroke="#F2B84B" stroke-width="1.8"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" fill="none" stroke="#F2B84B" stroke-width="1.8"/>',
+    sheet: '<rect x="4" y="2" width="16" height="20" rx="2" fill="#34A853"/><path d="M7 8h10M7 12h10M7 16h10M12 8v10" stroke="#fff" stroke-width="1.5"/>',
+    iff: '<path d="M4 12h6l4-5h6M14 17h6M10 12l4 5" stroke="#C3A6FF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
+  const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+  const NODES = [
+    ['Telegram Trigger', 'tg', 'On message'],
+    ['Prepare message', 'code', 'Code · text, chat ID, language'],
+    ['Show typing', 'tg', 'Telegram · sendChatAction'],
+    ['AI Agent', 'ai', 'Tools agent · system prompt'],
+    ['Check result', 'code', 'Code · booking? person needed?'],
+    ['Owner needs to know?', 'iff', 'If · true / false'],
+    ['Alert owner', 'tg', 'Telegram · owner chat'],
+    ['Reply to client', 'tg', 'Telegram · text + menu keyboard']
+  ];
+  const SUBS = {
+    model: ['OpenAI Chat Model', 'model', 'gpt-4.1-mini'],
+    memory: ['Chat memory', 'mem', 'Last 10 messages'],
+    free: ['Free spots', 'sheet', 'Sheets · read Schedule'],
+    book: ['Book class', 'sheet', 'Sheets · append Bookings']
+  };
+  $('nodes').innerHTML = NODES.map(([name, ic, out], i) => `<li class="node" id="n${i}"><div class="nrow"><span class="ic">${svg(ic)}</span><div><b>${name}</b><span class="out" id="o${i}">${out}</span></div><span class="t" id="t${i}"></span></div>${i === 3
+    ? `<ul class="subs" aria-label="Connected to the AI Agent">${Object.entries(SUBS).map(([k, [n, sic, sout]]) => `<li class="sub" id="s-${k}"><span class="ic">${svg(sic)}</span><div><b>${n}</b><span class="out" id="so-${k}">${sout}</span></div></li>`).join('')}</ul>`
+    : ''}</li>`).join('');
+  const node = (i, state, out, ms) => {
+    $('n' + i).className = 'node' + (state ? ' ' + state : '');
+    if (out !== undefined) $('o' + i).textContent = out;
+    if (ms !== undefined) $('t' + i).textContent = dur(ms);
+  };
+  const sub = (k, state, out) => {
+    $('s-' + k).className = 'sub' + (state ? ' ' + state : '');
+    if (out !== undefined) $('so-' + k).textContent = out;
+  };
+  const resetFlow = () => {
+    NODES.forEach(([, , out], i) => { node(i, '', out); $('t' + i).textContent = ''; });
+    Object.entries(SUBS).forEach(([k, [, , out]]) => sub(k, '', out));
+  };
+  const setState = (cls, text) => { const el = $('flowState'); el.className = 'state ' + cls; el.textContent = text; };
+
+  /* ---------- Google Sheet ---------- */
+  const rowsEl = $('rows');
+  let rowNo = 1;
+  const addBooking = (b, isNew) => {
+    rowNo += 1;
+    const tr = document.createElement('tr');
+    if (isNew) tr.className = 'new';
+    tr.innerHTML = `<td class="rn">${rowNo}</td><td class="mono nw">${esc(stamp(b.at))}</td><td>${esc(b.name)}</td><td class="mono nw">${esc(b.phone)}</td><td>${esc(CLASSES[b.slot.cls].en)}</td><td class="mono nw">${esc(b.slot.id)}</td><td>${esc(b.lang)}</td><td class="mono">${esc(b.chat)}</td><td><span class="st done">Booked</span></td>`;
+    rowsEl.appendChild(tr);
+    $('rowCount').textContent = `${rowNo - 1} bookings`;
+    return rowNo;
+  };
+  const renderSchedule = (flashId) => {
+    $('sched').innerHTML = SLOTS.map((s, i) => {
+      const left = s.cap - s.booked;
+      const cls = left === 0 ? 'full' : left <= 2 ? 'few' : 'done';
+      return `<tr${s.id === flashId ? ' class="new"' : ''}><td class="rn">${i + 2}</td><td class="mono nw">${s.id}</td><td>${CLASSES[s.cls].en}</td><td class="num">${s.cap}</td><td class="num">${s.booked}</td><td class="num"><span class="st ${cls}">${left}</span></td></tr>`;
+    }).join('');
+  };
+  const tabs = [['tBookings', 'tabBookings'], ['tSchedule', 'tabSchedule']];
+  const showTab = (id) => tabs.forEach(([t, p]) => {
+    const on = t === id;
+    $(t).setAttribute('aria-selected', String(on));
+    $(t).tabIndex = on ? 0 : -1;
+    $(p).hidden = !on;
+  });
+  tabs.forEach(([t], i) => {
+    $(t).addEventListener('click', () => showTab(t));
+    $(t).addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const next = tabs[(i + 1) % tabs.length][0];
+      showTab(next);
+      $(next).focus();
+    });
+  });
+
+  /* ---------- Owner alerts ---------- */
+  const alertsEl = $('alerts');
+  const bubble = (box, who, text, time) => {
+    const el = document.createElement('div');
+    el.className = 'msg ' + who;
+    el.textContent = text;
+    const meta = document.createElement('span');
+    meta.className = 'meta';
+    meta.textContent = hm(time) + (who === 'me' ? ' ✓✓' : '');
+    el.appendChild(meta);
+    box.appendChild(el);
+    box.scrollTop = box.scrollHeight;
+  };
+  const alertText = (r) => r.owner === 'booking'
+    ? `🆕 New booking\n🧘 ${CLASSES[r.booking.slot.cls].en} · ${r.booking.slot.id}\n👤 ${r.booking.name} · ${r.booking.phone}\n🗣 ${r.booking.lang} · chat ${r.booking.chat}`
+    : `🙋 A client needs a person\n💬 “${r.text}”\n👤 ${CLIENT} · chat ${CHAT}\n🗣 ${r.lang}`;
+
+  // Sample history: two bookings made earlier.
+  const ago = (daysBack, hh, mm) => { const d = new Date(today0); d.setDate(d.getDate() - daysBack); d.setHours(hh, mm); return d; };
+  const early = now.getHours() * 60 + now.getMinutes() < 8 * 60 + 10;
+  const HISTORY = [
+    { at: ago(1, 20, 14), name: 'Marta', phone: '+48 *** *** 118', lang: 'pl', chat: 400183257, slot: SLOTS.find((s) => s.booked < s.cap) },
+    { at: early ? ago(1, 22, 41) : ago(0, 8, 5), name: 'Iryna', phone: '+48 *** *** 352', lang: 'uk', chat: 731905514, slot: SLOTS.filter((s) => s.booked < s.cap)[3] }
+  ].filter((h) => h.slot);
+  HISTORY.forEach((h) => addBooking(h, false));
+  renderSchedule();
+  const lastH = HISTORY[HISTORY.length - 1];
+  if (lastH) bubble(alertsEl, 'bot', alertText({ owner: 'booking', booking: lastH }), lastH.at);
+
+  /* ---------- Client chat ---------- */
+  const chat = $('chat');
+  const QUICK = {
+    start: ['How much is a monthly pass?', 'Czy jest joga w czwartek wieczorem?', 'Хочу записатися на пілатес', 'Do you have classes for kids?'],
+    idle: {
+      en: ['Book yoga for tomorrow evening', 'What should I bring?', 'Where is the studio?', 'Do you have classes for kids?'],
+      pl: ['Zapisz mnie na jogę jutro wieczorem', 'Co zabrać na zajęcia?', 'Gdzie jest studio?', 'Czy są zajęcia dla dzieci?'],
+      uk: ['Запишіть мене на йогу завтра ввечері', 'Що взяти з собою?', 'Де знаходиться студія?', 'Чи є заняття для дітей?']
+    },
+    booked: {
+      en: ['What should I bring?', 'Where is the studio?', 'I need to cancel'],
+      pl: ['Co zabrać na zajęcia?', 'Gdzie jest studio?', 'Muszę odwołać zajęcia'],
+      uk: ['Що взяти з собою?', 'Де знаходиться студія?', 'Мені треба скасувати запис']
+    },
+    askedBook: { en: ['Yes, please', 'Not now, thanks'], pl: ['Tak, poproszę', 'Nie teraz, dzięki'], uk: ['Так, будь ласка', 'Не зараз, дякую'] },
+    class: { en: ['Pilates', 'Yoga', 'Stretching'], pl: ['Pilates', 'Joga', 'Stretching'], uk: ['Пілатес', 'Йога', 'Стретчинг'] },
+    other: { en: 'Saturday morning?', pl: 'A w sobotę rano?', uk: 'А в суботу зранку?' },
+    contact: { en: ['Anna, +48 123 456 789'], pl: ['Kasia, 123 456 789'], uk: ['Оксана, +48 123 456 789'] },
+    confirm: { en: ['Yes, book it', 'Change the time'], pl: ['Tak, potwierdzam', 'Zmień termin'], uk: ['Так, підтверджую', 'Змінити час'] }
+  };
+  const quickSet = () => {
+    const l = S.lang;
+    if (S.turns === 0) return QUICK.start;
+    if (S.step === 'slot') return [...S.offered.map((_, i) => String(i + 1)), QUICK.other[l]];
+    if (S.step !== 'idle') return QUICK[S.step][l];
+    if (S.askedBook) return QUICK.askedBook[l];
+    return S.justBooked ? QUICK.booked[l] : QUICK.idle[l];
+  };
+  const renderControls = () => {
+    $('keys').innerHTML = '';
+    TXT[S.lang].keys.forEach((label) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.addEventListener('click', () => send(label));
+      $('keys').appendChild(b);
+    });
+    $('quick').innerHTML = '';
+    quickSet().forEach((label) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chipbtn';
+      b.textContent = label;
+      b.addEventListener('click', () => send(label));
+      $('quick').appendChild(b);
+    });
+  };
+  const startChat = () => {
+    chat.innerHTML = '<div class="day">Today</div>';
+    const t = new Date(now.getTime() - 6e4);
+    bubble(chat, 'me', '/start', t);
+    bubble(chat, 'bot', TXT.en.hello, t);
+    resetSession();
+    renderControls();
+  };
+  startChat();
+
+  let busy = false;
+  let exec = 2140;
+  let memory = 2;
+  async function send(raw) {
+    const text = String(raw).replace(/\s+/g, ' ').trim().slice(0, 300);
+    if (!text || busy) return;
+    busy = true;
+    $('chatcol').classList.add('busy');
+    bubble(chat, 'me', text, new Date());
+    await run(text);
+    busy = false;
+    $('chatcol').classList.remove('busy');
+  }
+
+  async function run(text) {
+    exec += 1;
+    const t0 = performance.now();
+    const r = think(text);
+    S.turns += 1;
+    resetFlow();
+    $('execId').textContent = `Execution #${exec}`;
+    setState('run', 'Running');
+    const step = async (i, ms, out) => { node(i, 'run'); await wait(ms + 200); node(i, 'ok', out, ms); };
+
+    await step(0, rand(25, 60), `message · chat ${CHAT}`);
+    await step(1, rand(4, 12), `text · language: ${r.lang}`);
+    await step(2, rand(140, 260), 'typing… shown to the client');
+    $('botStatus').textContent = 'typing…';
+
+    // AI agent with its model, memory and tools.
+    node(3, 'run');
+    const ta = performance.now();
+    sub('model', 'run'); sub('memory', 'run');
+    await wait(rand(80, 160));
+    sub('memory', 'ok', `${Math.min(memory, 10)} messages loaded`);
+    await wait(rand(450, 800));
+    for (const t of r.tools) {
+      sub(t.tool, 'run');
+      await wait(rand(260, 480));
+      if (t.tool === 'book') {
+        const row = addBooking(r.booking, true);
+        renderSchedule(r.booking.slot.id);
+        showTab('tBookings');
+        t.out = `appended → Bookings!A${row}`;
+      }
+      sub(t.tool, 'ok', t.out);
+    }
+    await wait(rand(300, 650));
+    const calls = r.tools.length;
+    sub('model', 'ok', `gpt-4.1-mini · ${calls + 1} ${calls ? 'calls' : 'call'}`);
+    node(3, 'ok', `reply in ${r.lang} · ${calls} tool ${calls === 1 ? 'call' : 'calls'}`, Math.round(performance.now() - ta));
+    memory += 2;
+
+    await step(4, rand(3, 9), r.booking ? 'new booking → alert the owner' : r.owner ? '[[HANDOFF]] → alert the owner' : 'nothing for the owner');
+    await step(5, rand(1, 3), r.owner ? 'true' : 'false');
+    if (r.owner) {
+      await step(6, rand(180, 360), 'sent to the owner chat');
+      bubble(alertsEl, 'bot', alertText(r), new Date());
+    } else node(6, 'skip', 'skipped: false branch');
+    await step(7, rand(120, 260), 'sent with the menu keyboard');
+
+    $('botStatus').textContent = 'bot';
+    bubble(chat, 'bot', r.reply, new Date());
+    renderControls();
+    const secs = ((performance.now() - t0) / 1000).toFixed(1);
+    setState('ok', `Succeeded in ${secs} s`);
+    $('runInfo').textContent = `Run #${exec}: ${secs} s, ${calls} tool ${calls === 1 ? 'call' : 'calls'}${r.owner ? ', owner alerted' : ''}.`;
+  }
+
+  $('chatForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = $('chatInput');
+    if (busy || !input.value.trim()) return;
+    const v = input.value;
+    input.value = '';
+    send(v);
+  });
+  $('restart').addEventListener('click', () => {
+    if (busy) return;
+    startChat();
+    resetFlow();
+    setState('', 'Waiting for a message');
+    $('execId').textContent = 'Workflow: Rytm Studio Telegram bot';
+    $('runInfo').textContent = 'New chat started.';
+  });
+})();
+</script>
+</body>
+</html>
