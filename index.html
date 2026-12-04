@@ -7,7 +7,7 @@
 <meta name="description" content="Fast landing pages in clean HTML, CSS and JavaScript, plus the n8n automation behind them: forms to Google Sheets, CRM, email and Telegram, AI chatbots and ManyChat.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Maksym — Landing pages & n8n automation">
-<meta property="og:description" content="Landing pages that catch every lead, and automation that answers it. Three working demos inside.">
+<meta property="og:description" content="Landing pages that catch every lead, and automation that answers it. Four working demos inside.">
 <meta property="og:url" content="https://maksym2021.github.io/">
 <meta property="og:image" content="https://maksym2021.github.io/assets/covers/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -311,7 +311,7 @@
       <div class="section-head">
         <div class="eyebrow" data-i18n="workEyebrow">Work</div>
         <h2 data-i18n="workTitle">Demo projects</h2>
-        <p data-i18n="workIntro">Three working demos that show the whole flow, not just the design. The brands and data are samples; everything you can click works.</p>
+        <p data-i18n="workIntro">Four working demos that show the whole flow, not just the design. The brands and data are samples; everything you can click works.</p>
       </div>
 
       <article class="project">
@@ -393,6 +393,32 @@
           </div>
         </div>
       </article>
+
+      <article class="project flip">
+        <div class="shots">
+          <a class="browser" href="demos/tgbot/" target="_blank" rel="noopener" aria-label="Open the Rytm Studio Telegram bot demo">
+            <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+            <img src="assets/shots/tgbot-desktop.png" width="1440" height="900" alt="Telegram chat with the studio bot next to the n8n workflow run" loading="lazy">
+          </a>
+          <div class="phone"><img src="assets/shots/tgbot-mobile.png" width="390" height="844" alt="Rytm Studio bot demo on a phone" loading="lazy"></div>
+        </div>
+        <div>
+          <span class="tag-demo" data-i18n="demoTag">Demo · sample brand</span>
+          <h3 data-i18n="p4Title">Telegram AI bot that answers and books classes</h3>
+          <p data-i18n="p4Text">A Telegram bot for a pilates and yoga studio, built as an n8n AI agent. It answers questions about prices and classes, checks free spots in Google Sheets, books the class after the client confirms and alerts the owner. Questions it can't answer go to a person. The workflow file is ready to import into n8n.</p>
+          <ul class="checks">
+            <li data-i18n="p4c1">Chats in Polish, English or Ukrainian</li>
+            <li data-i18n="p4c2">Free spots and bookings in Google Sheets</li>
+            <li data-i18n="p4c3">Owner alerts and hand-off to a person</li>
+            <li data-i18n="p4c4">Downloadable n8n workflow (16 nodes) with daily reminders</li>
+          </ul>
+          <ul class="chips"><li>n8n</li><li>AI Agent</li><li>OpenAI</li><li>Telegram Bot API</li><li>Google Sheets</li><li>JavaScript</li></ul>
+          <a class="btn btn-solid" href="demos/tgbot/" target="_blank" rel="noopener" data-i18n="openDemo">Open live demo ↗</a>
+          <div class="thumbs">
+            <a href="assets/shots/tgbot-results.png" target="_blank" rel="noopener"><img src="assets/shots/tgbot-results.png" width="1440" height="900" alt="Booking row in Google Sheets and the owner's Telegram alert" loading="lazy"><span data-i18n="t6">Booking + owner alert</span></a>
+          </div>
+        </div>
+      </article>
     </div>
   </section>
 
@@ -453,7 +479,7 @@
 <footer>
   <div class="wrap">
     <span>© <span id="year">2026</span> <span data-i18n="name">Maksym</span></span>
-    <span data-i18n="footNote">Demo brands (Stożek, Rowcount) are fictional; the code is real.</span>
+    <span data-i18n="footNote">Demo brands (Stożek, Rowcount, Pora, Rytm Studio) are fictional; the code is real.</span>
   </div>
 </footer>
 
@@ -479,7 +505,7 @@
       f3s: "nowy wiersz w arkuszu", f4s: "powiadomienie dla Ciebie", f5s: "odpowiedź do klienta",
       flowFoot: "≈ 2 sekundy, bez przepisywania",
       workEyebrow: "Projekty", workTitle: "Projekty demo",
-      workIntro: "Trzy działające dema, które pokazują cały proces, a nie tylko wygląd. Marki i dane są przykładowe, ale wszystko, co da się kliknąć, działa.",
+      workIntro: "Cztery działające dema, które pokazują cały proces, a nie tylko wygląd. Marki i dane są przykładowe, ale wszystko, co da się kliknąć, działa.",
       demoTag: "Demo · przykładowa marka",
       p1Title: "Strona produktu z płatnością w jednym kroku",
       p1Text: "Strona sklepu z jednym produktem: ręcznie robionym dripperem do kawy. Przycisk Kup prowadzi od razu do płatności (karta, Apple Pay, Google Pay, BLIK), kupujący widzi mail z potwierdzeniem, a właściciel każde opłacone zamówienie w jednej tabeli.",
@@ -496,6 +522,11 @@
       p3c1: "Odpowiedzi po polsku, angielsku i ukraińsku", p3c2: "Każde zapytanie zapisane w Arkuszu Google",
       p3c3: "Powiadomienie na Telegramie, reklamacje jako pilne", p3c4: "Workflow n8n do pobrania (7 node'ów)",
       t5: "Arkusz + powiadomienie Telegram",
+      p4Title: "Bot AI na Telegramie, który odpowiada i zapisuje na zajęcia",
+      p4Text: "Bot na Telegramie dla studia pilatesu i jogi, zbudowany jako agent AI w n8n. Odpowiada na pytania o ceny i zajęcia, sprawdza wolne miejsca w Arkuszu Google, zapisuje na zajęcia po potwierdzeniu klienta i powiadamia właściciela. Pytania, na które nie zna odpowiedzi, przekazuje człowiekowi. Plik workflow jest gotowy do importu w n8n.",
+      p4c1: "Rozmowa po polsku, angielsku i ukraińsku", p4c2: "Wolne miejsca i zapisy w Arkuszu Google",
+      p4c3: "Powiadomienia dla właściciela i przekazanie rozmowy człowiekowi", p4c4: "Workflow n8n do pobrania (16 node'ów) z codziennymi przypomnieniami",
+      t6: "Zapis + powiadomienie dla właściciela",
       servicesEyebrow: "Usługi", servicesTitle: "Co robię",
       s1: "Landing page", s1t: "Strony z jednym celem w czystym HTML, CSS i JS. Szybkie, mobile-first i łatwe do edycji.",
       s2: "Formularze i zgłoszenia", s2t: "Każde zgłoszenie trafia tam, gdzie trzeba: do Arkuszy Google, CRM, Mailchimp, na maila albo do Telegrama.",
@@ -513,7 +544,7 @@
       aboutText: "Nazywam się Maksym, jestem freelancerem z Polski. Robię dobrze dwie rzeczy: landing page, który zamienia odwiedzających w zapytania, i automatyzację, która zdejmuje z Ciebie ręczną obsługę zgłoszeń.",
       hireTitle: "Porozmawiajmy o Twoim projekcie",
       hireText: "Napisz do mnie przez platformę, z której tu trafiasz. Odpowiadam w dni robocze, strefa czasowa CET.",
-      footNote: "Marki demo (Stożek, Rowcount) są fikcyjne, kod jest prawdziwy."
+      footNote: "Marki demo (Stożek, Rowcount, Pora, Rytm Studio) są fikcyjne, kod jest prawdziwy."
     },
     uk: {
       title: "Максим — лендінги та автоматизація n8n",
@@ -532,7 +563,7 @@
       f3s: "новий рядок у таблиці", f4s: "сповіщення вам", f5s: "відповідь клієнту",
       flowFoot: "≈ 2 секунди, без ручного копіювання",
       workEyebrow: "Роботи", workTitle: "Демо-проєкти",
-      workIntro: "Три робочі демо, які показують увесь процес, а не лише дизайн. Бренди й дані вигадані, але все, що можна натиснути, працює.",
+      workIntro: "Чотири робочі демо, які показують увесь процес, а не лише дизайн. Бренди й дані вигадані, але все, що можна натиснути, працює.",
       demoTag: "Демо · вигаданий бренд",
       p1Title: "Сторінка товару з оплатою в один крок",
       p1Text: "Сторінка магазину з одним товаром — керамічним дрипером для кави. Кнопка «Купити» веде одразу до оплати (картка, Apple Pay, Google Pay, BLIK), покупець бачить лист-підтвердження, а власник — кожне оплачене замовлення в одній таблиці.",
@@ -549,6 +580,11 @@
       p3c1: "Відповіді польською, англійською та українською", p3c2: "Кожна заявка записана в Google Sheets",
       p3c3: "Сповіщення в Telegram, скарги позначені як термінові", p3c4: "Workflow n8n для завантаження (7 нод)",
       t5: "Таблиця + сповіщення в Telegram",
+      p4Title: "AI-бот у Telegram, який відповідає і записує на заняття",
+      p4Text: "Telegram-бот для студії пілатесу та йоги, зроблений як AI-агент у n8n. Відповідає на питання про ціни й заняття, перевіряє вільні місця в Google Sheets, записує на заняття після підтвердження клієнта і сповіщає власника. Питання, на які не знає відповіді, передає людині. Файл workflow готовий до імпорту в n8n.",
+      p4c1: "Спілкується польською, англійською та українською", p4c2: "Вільні місця й записи в Google Sheets",
+      p4c3: "Сповіщення власнику і передача розмови людині", p4c4: "Workflow n8n для завантаження (16 нод) із щоденними нагадуваннями",
+      t6: "Запис + сповіщення власнику",
       servicesEyebrow: "Послуги", servicesTitle: "Що я роблю",
       s1: "Лендінги", s1t: "Сторінки з однією метою на чистому HTML, CSS і JS. Швидкі, адаптивні, легко редагувати.",
       s2: "Форми й заявки", s2t: "Кожна заявка потрапляє куди треба: у Google Sheets, CRM, Mailchimp, на пошту чи в Telegram.",
@@ -566,7 +602,7 @@
       aboutText: "Мене звати Максим, я фрилансер із Польщі. Добре роблю дві речі: лендінг, який перетворює відвідувачів на заявки, і автоматизацію, яка знімає з вас ручну обробку цих заявок.",
       hireTitle: "Обговорімо ваш проєкт",
       hireText: "Напишіть мені на платформі, з якої ви сюди потрапили. Відповідаю в робочі дні, часовий пояс CET.",
-      footNote: "Демо-бренди (Stożek, Rowcount) вигадані, код справжній."
+      footNote: "Демо-бренди (Stożek, Rowcount, Pora, Rytm Studio) вигадані, код справжній."
     }
   };
 
